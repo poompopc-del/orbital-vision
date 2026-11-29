@@ -31,14 +31,14 @@ const PANELS: Panel[] = [
     desc: 'Floods, hotspots, earthquakes, heavy rain, drought and PM2.5 across Thailand from open agency data — with a situation report.',
     // Ayutthaya old city, ringed by the Chao Phraya, Pa Sak and Lopburi rivers — flood-prone (2011)
     img: 'ayutthaya', loc: { lat: 14.356, lon: 100.566 },
-    imgNote: 'Ayutthaya', fallback: 'linear-gradient(160deg,#3a2a22,#1b2023 70%)',
+    imgNote: 'Ayutthaya', fallback: 'linear-gradient(160deg,#3a2a22,#111925 70%)',
   },
   {
     to: '/imagery?tab=flow', code: 'IMAGERY', title: 'Satellite imagery',
     desc: 'Choose an area, pick images on the timeline, then choose what to do with them.',
     // Bang Krachao: the green river loop in the middle of Bangkok
     img: 'bangkrachao', loc: { lat: 13.683, lon: 100.565 },
-    imgNote: 'Bang Krachao, Bangkok', fallback: 'linear-gradient(160deg,#223a3a,#1b2023 70%)',
+    imgNote: 'Bang Krachao, Bangkok', fallback: 'linear-gradient(160deg,#223a3a,#111925 70%)',
     modes: [
       { start: 'change', icon: '🔍', label: 'Change analysis' },
       { start: 'view', icon: '◐', label: 'Swipe / blink' },
@@ -53,21 +53,21 @@ const PANELS: Panel[] = [
     desc: 'Weekly change checks along the Cambodia, Malaysia and Myanmar borders, forests and disaster areas — with an OPP-style report.',
     // Aranyaprathet – Poipet border crossing (Thailand–Cambodia)
     img: 'aranyaprathet', loc: { lat: 13.663, lon: 102.548 },
-    imgNote: 'Aranyaprathet – Poipet', fallback: 'linear-gradient(160deg,#2a3a26,#1b2023 70%)',
+    imgNote: 'Aranyaprathet – Poipet', fallback: 'linear-gradient(160deg,#2a3a26,#111925 70%)',
   },
   {
     to: '/imagery?tab=advanced&task=dams', code: 'RID', title: 'Dam monitoring mode',
     desc: 'Current storage, inflow and release from the Royal Irrigation Department.',
     // Bhumibol Dam and its reservoir, Tak
     img: 'bhumibol', loc: { lat: 17.243, lon: 98.972 },
-    imgNote: 'Bhumibol Dam, Tak', fallback: 'linear-gradient(160deg,#22323e,#1b2023 70%)',
+    imgNote: 'Bhumibol Dam, Tak', fallback: 'linear-gradient(160deg,#22323e,#111925 70%)',
   },
   {
     to: '/track?tab=passes', code: 'PASS', title: 'Satellite pass mode',
     desc: 'Pass times for NAPA, ISS or any satellite over your location.',
     // Suvarnabhumi Airport, Samut Prakan
     img: 'suvarnabhumi', loc: { lat: 13.690, lon: 100.750 },
-    imgNote: 'Suvarnabhumi Airport', fallback: 'linear-gradient(160deg,#1e2226,#0f1213 70%)',
+    imgNote: 'Suvarnabhumi Airport', fallback: 'linear-gradient(160deg,#1e2226,#070b12 70%)',
   },
 ];
 

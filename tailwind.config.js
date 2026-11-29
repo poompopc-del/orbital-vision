@@ -1,43 +1,43 @@
 /** @type {import('tailwindcss').Config} */
-// Design tokens — "geospatial workstation" palette.
+// Design tokens — "mission control" palette: deep navy surfaces, sky-blue accent, amber selection.
 // The token NAMES are kept from the first theme (ink / navy / cyan …) so every page picks up
 // the new look without touching its class names:
 //   ink   = app background layers      navy = panels / elevated panels
-//   cyan  = accent (muted green)       sel  = selection (amber)
+//   cyan  = accent (sky blue)       sel  = selection (amber)
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        ink: { 950: '#0f1213', 900: '#141719', 850: '#171b1d', 800: '#1b2023' },
-        navy: { 900: '#1b2023', 850: '#1f2427', 800: '#23292d', 700: '#2c3337' },
-        line: '#343b3f',
-        cyan: { 300: '#b7c6b3', 400: '#91a58d', 500: '#7a8e76' },
-        sel: { 300: '#e4c38f', 400: '#d5aa69', 500: '#bf9353' },
-        volt: { 400: '#8fa9bd', 500: '#6f8ba1' },
-        muted: '#939d9a',
-        warn: '#d5aa69',
-        bad: '#d0705f',
-        ok: '#8fb98a',
+        ink: { 950: '#070b12', 900: '#0b111a', 850: '#0e1520', 800: '#121a26' },
+        navy: { 900: '#111925', 850: '#15202d', 800: '#1a2533', 700: '#223044' },
+        line: '#253244',
+        cyan: { 300: '#7dd3fc', 400: '#38bdf8', 500: '#0ea5e9' },
+        sel: { 300: '#fcd34d', 400: '#f5b83d', 500: '#d99a1e' },
+        volt: { 400: '#a5b4fc', 500: '#818cf8' },
+        muted: '#8b98a9',
+        warn: '#f5b83d',
+        bad: '#f87171',
+        ok: '#34d399',
         slate: {
-          100: '#eef0ef', 200: '#e6e9e7', 300: '#c8cecb', 400: '#a9b1ae', 500: '#939d9a',
-          600: '#6f7875', 700: '#4d5553', 800: '#30373a', 900: '#1f2427',
+          100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#a3b0c2', 500: '#8b98a9',
+          600: '#64748b', 700: '#475569', 800: '#1e293b', 900: '#111925',
         },
       },
       fontFamily: {
-        sans: ['"IBM Plex Sans"', '"IBM Plex Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', '"IBM Plex Sans Thai"', 'ui-monospace', 'monospace'],
+        sans: ['Inter', '"Noto Sans Thai"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', '"Noto Sans Thai"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
-        sm: '1px',
-        DEFAULT: '2px',
-        md: '3px',
-        lg: '4px',
-        xl: '5px',
+        sm: '4px',
+        DEFAULT: '6px',
+        md: '8px',
+        lg: '10px',
+        xl: '14px',
       },
       boxShadow: {
-        glow: '0 0 0 1px rgba(145,165,141,0.45)',
-        panel: '0 1px 0 rgba(0,0,0,0.25), 0 6px 18px rgba(0,0,0,0.25)',
+        glow: '0 0 0 1px rgba(56,189,248,0.55), 0 0 14px rgba(56,189,248,0.22)',
+        panel: 'inset 0 1px 0 rgba(255,255,255,0.04), 0 10px 28px rgba(0,0,0,0.35)',
       },
     },
   },

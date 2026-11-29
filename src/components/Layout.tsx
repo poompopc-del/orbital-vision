@@ -29,7 +29,7 @@ function UtcClock() {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
-  return <span className="font-mono text-[11px] text-slate-300">{now.toISOString().replace('T', ' ').slice(0, 19)} UTC</span>;
+  return <span className="font-mono text-[11px] tabular-nums text-slate-400">{now.toISOString().replace('T', ' ').slice(0, 19)} UTC</span>;
 }
 
 function AuthControl() {
@@ -55,7 +55,7 @@ function AuthControl() {
     <div className="relative">
       <Button onClick={() => setOpen(!open)}>{t('Sign in')}</Button>
       {open && (
-        <div className="absolute right-0 top-9 z-50 w-72 space-y-2 rounded border border-line bg-navy-850 p-3 shadow-xl">
+        <div className="absolute right-0 top-10 z-50 w-72 space-y-2 rounded-xl border border-white/10 bg-navy-850/95 p-3.5 shadow-panel backdrop-blur">
           <div className="label">{t('Email magic link')}</div>
           <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           <Button
@@ -76,9 +76,9 @@ function AuthControl() {
 function LangToggle() {
   const { lang, setLang } = useLang();
   return (
-    <div className="flex overflow-hidden rounded border border-line font-mono text-[10px]">
+    <div className="flex overflow-hidden rounded-md border border-white/10 bg-white/[0.03] text-[10.5px] font-semibold">
       {(['th', 'en'] as const).map((l) => (
-        <button key={l} onClick={() => setLang(l)} className={cx('px-2 py-1 uppercase', lang === l ? 'bg-cyan-400/15 text-cyan-300' : 'text-muted hover:text-white')}>
+        <button key={l} onClick={() => setLang(l)} className={cx('px-2.5 py-1 uppercase transition', lang === l ? 'bg-cyan-400/20 text-cyan-200' : 'text-muted hover:text-white')}>
           {l}
         </button>
       ))}
@@ -90,12 +90,9 @@ export default function Layout() {
   const { status, sats, fetchedAt } = useOrbit();
   return (
     <div className="flex h-full flex-col bg-ink-900 md:flex-row">
-      <nav className="order-2 flex shrink-0 overflow-x-auto border-t border-line bg-ink-950 md:order-1 md:w-[76px] md:flex-col md:overflow-visible md:border-r md:border-t-0">
-        <div className="hidden h-14 items-center justify-center border-b border-line md:flex">
-          <svg viewBox="0 0 32 32" className="h-7 w-7">
-            <circle cx="16" cy="16" r="6.5" fill="#91a58d" />
-            <ellipse cx="16" cy="16" rx="14" ry="5" fill="none" stroke="#d5aa69" strokeWidth="1.4" transform="rotate(-25 16 16)" />
-          </svg>
+      <nav className="order-2 flex shrink-0 overflow-x-auto border-t border-white/[0.06] bg-ink-950/95 md:order-1 md:w-[84px] md:flex-col md:gap-1 md:overflow-visible md:border-r md:border-t-0 md:px-2 md:pb-3">
+        <div className="hidden h-16 items-center justify-center md:mb-1 md:flex">
+          <img src="/isr-logo.png" alt="ISR Division" title="ISR Division — กองลาดตระเวนและเฝ้าตรวจทางอวกาศ" className="h-11 w-11 drop-shadow-[0_0_10px_rgba(56,189,248,0.35)]" />
         </div>
         {NAV.map((n) => (
           <NavLink
@@ -105,21 +102,25 @@ export default function Layout() {
             title={t(n.label)}
             className={({ isActive }) =>
               cx(
-                'group relative flex min-w-[72px] flex-col items-center justify-center gap-1 px-1 py-2 text-muted transition hover:text-white md:min-h-[64px] md:min-w-0',
-                isActive && 'text-cyan-300 md:before:absolute md:before:left-0 md:before:top-4 md:before:h-8 md:before:w-[2px] md:before:bg-cyan-400',
+                'group relative flex min-w-[72px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-muted transition duration-150 hover:bg-white/[0.05] hover:text-white md:min-h-[62px] md:min-w-0',
+                isActive && 'bg-cyan-400/10 text-cyan-300 ring-1 ring-inset ring-cyan-400/25 md:before:absolute md:before:-left-2 md:before:top-1/2 md:before:h-7 md:before:w-[3px] md:before:-translate-y-1/2 md:before:rounded-r-full md:before:bg-cyan-400 md:before:shadow-[0_0_10px_rgba(56,189,248,0.8)]',
               )
             }
           >
             <Icon d={n.icon} />
-            <span className="text-center text-[10px] leading-tight">{t(n.label)}</span>
+            <span className="text-center text-[10.5px] font-medium leading-tight">{t(n.label)}</span>
           </NavLink>
         ))}
       </nav>
       <div className="order-1 flex min-h-0 min-w-0 flex-1 flex-col md:order-2">
-        <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-ink-950/80 px-4">
+        <header className="relative flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] bg-ink-950/70 px-5 backdrop-blur-md">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent" />
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-medium tracking-[0.3em] text-white">ORBITAL&nbsp;VISION</span>
-            <span className="hidden text-[11px] text-muted lg:inline">{t('Multi-provider satellite imagery & tasking')}</span>
+            <span className="text-[15px] font-bold tracking-[0.18em] text-white">
+              ORBITAL <span className="bg-gradient-to-r from-cyan-300 to-cyan-500 bg-clip-text text-transparent">VISION</span>
+            </span>
+            <span className="hidden h-4 w-px bg-white/10 lg:inline-block" />
+            <span className="hidden text-[12px] text-muted lg:inline">{t('Multi-provider satellite imagery & tasking')}</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline">

@@ -544,8 +544,8 @@ export function MonitorWatch() {
     deep.hs.forEach(([lat, lon], i) =>
       ds.entities.add({
         position: Cesium.Cartesian3.fromDegrees(lon, lat),
-        point: { pixelSize: 9, color: Cesium.Color.fromCssColorString('#d0705f'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-        label: { text: `${i + 1}`, font: '12px sans-serif', fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: Cesium.Color.fromCssColorString('#d0705f'), pixelOffset: new Cesium.Cartesian2(0, -16), disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        point: { pixelSize: 9, color: Cesium.Color.fromCssColorString('#f87171'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        label: { text: `${i + 1}`, font: '12px sans-serif', fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: Cesium.Color.fromCssColorString('#f87171'), pixelOffset: new Cesium.Cartesian2(0, -16), disableDepthTestDistance: Number.POSITIVE_INFINITY },
       }),
     );
     void viewer.dataSources.add(ds);
@@ -720,7 +720,7 @@ export function MonitorWatch() {
       viewer.scene.requestRender();
       return drop;
     }
-    const amber = Cesium.Color.fromCssColorString('#d5aa69');
+    const amber = Cesium.Color.fromCssColorString('#f5b83d');
     tiles.forEach((tl) => {
       const on = picked.has(tl.id);
       ds.entities.add({
@@ -750,7 +750,7 @@ export function MonitorWatch() {
       ds.entities.add({
         id: `aoil:${a.id}`,
         position: Cesium.Cartesian3.fromDegrees(lon, lat),
-        label: { text: `${i + 1}`, font: '12px "IBM Plex Sans", "IBM Plex Sans Thai", sans-serif', fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: Cesium.Color.fromCssColorString('#1b2023').withAlpha(0.85), disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3e6) },
+        label: { text: `${i + 1}`, font: '12px "Inter", "Noto Sans Thai", sans-serif', fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: Cesium.Color.fromCssColorString('#111925').withAlpha(0.85), disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3e6) },
       });
     });
     void viewer.dataSources.add(ds);
@@ -842,7 +842,7 @@ export function MonitorWatch() {
     ds.entities.add({ polyline: { positions: new Cesium.CallbackProperty(() => {
       const [w, s0, e, n] = cur();
       return Cesium.Cartesian3.fromDegreesArray([w, s0, e, s0, e, n, w, n, w, s0]);
-    }, false) as any, width: 2, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString('#d5aa69'), dashLength: 12 }) } });
+    }, false) as any, width: 2, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString('#f5b83d'), dashLength: 12 }) } });
     const at: Record<Exclude<Handle, 'c'>, (b: BB) => [number, number]> = {
       nw: (b) => [b[0], b[3]], ne: (b) => [b[2], b[3]], se: (b) => [b[2], b[1]], sw: (b) => [b[0], b[1]],
       n: (b) => [(b[0] + b[2]) / 2, b[3]], s: (b) => [(b[0] + b[2]) / 2, b[1]], e: (b) => [b[2], (b[1] + b[3]) / 2], w: (b) => [b[0], (b[1] + b[3]) / 2],
@@ -851,7 +851,7 @@ export function MonitorWatch() {
       ds.entities.add({
         id: `edit:${k}`,
         position: new Cesium.CallbackProperty(() => Cesium.Cartesian3.fromDegrees(...at[k](cur())), false) as any,
-        point: { pixelSize: k.length === 2 ? 13 : 10, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString('#d5aa69'), outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        point: { pixelSize: k.length === 2 ? 13 : 10, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString('#f5b83d'), outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       }),
     );
     ds.entities.add({
@@ -860,7 +860,7 @@ export function MonitorWatch() {
         const b = cur();
         return Cesium.Cartesian3.fromDegrees((b[0] + b[2]) / 2, (b[1] + b[3]) / 2);
       }, false) as any,
-      point: { pixelSize: 16, color: Cesium.Color.fromCssColorString('#d5aa69'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      point: { pixelSize: 16, color: Cesium.Color.fromCssColorString('#f5b83d'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       label: { text: '✥', font: '14px sans-serif', fillColor: Cesium.Color.BLACK, disableDepthTestDistance: Number.POSITIVE_INFINITY, verticalOrigin: Cesium.VerticalOrigin.CENTER },
     });
     void viewer.dataSources.add(ds);
@@ -1053,7 +1053,7 @@ export function MonitorWatch() {
     });
     // live preview while dragging (outline of the moved tiles / the selection box)
     const ds = new Cesium.CustomDataSource('tile-drag');
-    const amber = Cesium.Color.fromCssColorString('#d5aa69');
+    const amber = Cesium.Color.fromCssColorString('#f5b83d');
     ds.entities.add({
       polyline: {
         positions: new Cesium.CallbackProperty(() => {
@@ -2206,12 +2206,12 @@ function Trend({ series, unit }: { series: MonitorRun[]; unit: AreaUnit }) {
       <div className="label mb-1">{L(`แนวโน้มพื้นที่ที่ตรวจพบ (${uTh}) — เรียงตามวันที่ภาพ “หลัง”`, `Detected area trend (${uEn}) — by after-image date`)}</div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
         <line x1={P} x2={W - 8} y1={H - 16} y2={H - 16} stroke="rgba(148,178,214,0.25)" />
-        <text x={2} y={y(hi) + 3} fontSize="9" fill="#939d9a">{hi.toFixed(unit === 'rai' ? 0 : 2)}</text>
-        <path d={series.map((_, i) => `${i ? 'L' : 'M'}${x(i)},${y(vs[i])}`).join(' ')} fill="none" stroke="#91a58d" strokeWidth={1.8} />
+        <text x={2} y={y(hi) + 3} fontSize="9" fill="#8b98a9">{hi.toFixed(unit === 'rai' ? 0 : 2)}</text>
+        <path d={series.map((_, i) => `${i ? 'L' : 'M'}${x(i)},${y(vs[i])}`).join(' ')} fill="none" stroke="#38bdf8" strokeWidth={1.8} />
         {series.map((r, i) => (
           <g key={r.id}>
             <circle cx={x(i)} cy={y(vs[i])} r={3} fill={LEVEL_COLOR[r.level ?? 'none']}><title>{`${r.B?.datetime.slice(0, 10)}: ${vs[i].toFixed(unit === 'rai' ? 1 : 3)} ${uTh}`}</title></circle>
-            <text x={x(i)} y={H - 3} fontSize="8" fill="#939d9a" textAnchor="middle">{r.B?.datetime.slice(5, 10)}</text>
+            <text x={x(i)} y={H - 3} fontSize="8" fill="#8b98a9" textAnchor="middle">{r.B?.datetime.slice(5, 10)}</text>
           </g>
         ))}
       </svg>

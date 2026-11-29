@@ -11,7 +11,7 @@ import type { ImportedPlace } from '../lib/coordImport';
 
 const PINS_KEY = 'ov.aoi.pins.v1';
 const PINS_HIDDEN_KEY = 'ov.aoi.pins.hidden.v1';
-const PIN_COLOR = Cesium.Color.fromCssColorString('#d5aa69');
+const PIN_COLOR = Cesium.Color.fromCssColorString('#f5b83d');
 
 /** Box side for a single point (typed coordinates, POI click) and the sizes offered to resize it, km. */
 const POINT_BOX_KM = 5;
@@ -52,13 +52,13 @@ export default function AoiPicker({ viewer, compact, onMany }: { viewer?: Cesium
         const [lon, lat] = centroid(f.geometry);
         ds.entities.add({
           position: Cesium.Cartesian3.fromDegrees(lon, lat),
-          point: { pixelSize: 11, color: PIN_COLOR, outlineColor: Cesium.Color.fromCssColorString('#141719'), outlineWidth: 2, heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+          point: { pixelSize: 11, color: PIN_COLOR, outlineColor: Cesium.Color.fromCssColorString('#0b111a'), outlineWidth: 2, heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY },
           label: {
             text: f.name,
-            font: '12px "IBM Plex Sans", "IBM Plex Sans Thai", sans-serif',
+            font: '12px "Inter", "Noto Sans Thai", sans-serif',
             fillColor: Cesium.Color.WHITE,
             showBackground: true,
-            backgroundColor: Cesium.Color.fromCssColorString('#1b2023').withAlpha(0.85),
+            backgroundColor: Cesium.Color.fromCssColorString('#111925').withAlpha(0.85),
             backgroundPadding: new Cesium.Cartesian2(6, 3),
             pixelOffset: new Cesium.Cartesian2(0, -18),
             heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,

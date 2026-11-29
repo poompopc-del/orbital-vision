@@ -33,7 +33,7 @@ export const LABEL_SCALE: Record<LabelSize, number> = { s: 0.85, m: 1, l: 1.3 };
 
 /** Cesium font string for a level's names at the chosen size (bold Thai font, readable on imagery). */
 export const labelFont = (level: AdminLevel, size: LabelSize) =>
-  `bold ${Math.round(ADMIN_STYLE[level].basePx * LABEL_SCALE[size])}px "IBM Plex Sans Thai", "Sarabun", "Tahoma", sans-serif`;
+  `bold ${Math.round(ADMIN_STYLE[level].basePx * LABEL_SCALE[size])}px "Noto Sans Thai", "Sarabun", "Tahoma", sans-serif`;
 
 export interface ProvinceIndex {
   pcode: string;
