@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { t } from '../i18n';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import BootIntro from './BootIntro';
 import { useOrbit } from '../store';
 import { useLang } from '../i18n';
 import { supabase, supabaseConfigured } from '../lib/supabase';
@@ -88,8 +89,10 @@ function LangToggle() {
 
 export default function Layout() {
   const { status, sats, fetchedAt } = useOrbit();
+  const { pathname } = useLocation();
   return (
     <div className="flex h-full flex-col bg-ink-900 md:flex-row">
+      <BootIntro />
       <nav className="order-2 flex shrink-0 overflow-x-auto border-t border-white/[0.06] bg-ink-950/95 md:order-1 md:w-[84px] md:flex-col md:gap-1 md:overflow-visible md:border-r md:border-t-0 md:px-2 md:pb-3">
         <div className="hidden h-16 items-center justify-center md:mb-1 md:flex">
           <img src="/isr-logo.png" alt="ISR Division" title="ISR Division — กองลาดตระเวนและเฝ้าตรวจทางอวกาศ" className="h-11 w-11 drop-shadow-[0_0_10px_rgba(56,189,248,0.35)]" />
@@ -139,7 +142,7 @@ export default function Layout() {
             <AuthControl />
           </div>
         </header>
-        <main className="min-h-0 flex-1 overflow-hidden">
+        <main key={pathname} className="ov-page min-h-0 flex-1 overflow-hidden">
           <Outlet />
         </main>
       </div>

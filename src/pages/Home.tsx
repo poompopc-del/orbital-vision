@@ -96,7 +96,7 @@ export default function Home() {
     <div className={cls}>
       <div className="ovp__top">
         <div>
-          <div className="ovp__brand">Orbital Vision</div>
+          <div className="ovp__brand"><span className="ovp__pulse" />Orbital Vision · ISR Division</div>
           <h1 className="ovp__title">{t('Select a mode')}</h1>
         </div>
         <div className="ovp__badges">
@@ -135,6 +135,20 @@ export default function Home() {
                   <div className="ovp__bg" />
                   <div className="ovp__dim" />
                   <div className="ovp__frame" />
+                  <div className="ovp__scan" aria-hidden />
+                  <div className="ovp__reticle" aria-hidden>
+                    <svg viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" r="30" className="ovp__ring" />
+                      <circle cx="50" cy="50" r="44" className="ovp__ring2" />
+                      <path d="M50 2v18M50 80v18M2 50h18M80 50h18" />
+                      <circle cx="50" cy="50" r="1.6" className="ovp__dot" />
+                    </svg>
+                  </div>
+                  <div className="ovp__tele" aria-hidden>
+                    <span className="ovp__live"><i />ONLINE</span>
+                    <span>{p.loc.lat.toFixed(4)}° N</span>
+                    <span>{p.loc.lon.toFixed(4)}° E</span>
+                  </div>
                   <div className="ovp__preview">
                     <span className="ovp__code">MODE · {p.code}</span>
                     <h2 className="ovp__heading">{t(p.title)}</h2>
