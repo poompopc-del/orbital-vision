@@ -91,17 +91,8 @@ export default function Layout() {
   return (
     <div className="flex h-full flex-col bg-ink-900 md:flex-row">
       <nav className="order-2 flex shrink-0 overflow-x-auto border-t border-white/[0.06] bg-ink-950/95 md:order-1 md:w-[84px] md:flex-col md:gap-1 md:overflow-visible md:border-r md:border-t-0 md:px-2 md:pb-3">
-        <div className="hidden h-14 items-center justify-center md:mb-1 md:flex">
-          <svg viewBox="0 0 32 32" className="h-8 w-8 drop-shadow-[0_0_10px_rgba(56,189,248,0.45)]">
-            <defs>
-              <radialGradient id="ovPlanet" cx="35%" cy="35%" r="70%">
-                <stop offset="0%" stopColor="#7dd3fc" />
-                <stop offset="100%" stopColor="#0369a1" />
-              </radialGradient>
-            </defs>
-            <circle cx="16" cy="16" r="6.5" fill="url(#ovPlanet)" />
-            <ellipse cx="16" cy="16" rx="14" ry="5" fill="none" stroke="#f5b83d" strokeWidth="1.4" transform="rotate(-25 16 16)" />
-          </svg>
+        <div className="hidden h-16 items-center justify-center md:mb-1 md:flex">
+          <img src="/isr-logo.png" alt="ISR Division" title="ISR Division — กองลาดตระเวนและเฝ้าตรวจทางอวกาศ" className="h-11 w-11 drop-shadow-[0_0_10px_rgba(56,189,248,0.35)]" />
         </div>
         {NAV.map((n) => (
           <NavLink
