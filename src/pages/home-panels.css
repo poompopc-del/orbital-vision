@@ -594,3 +594,122 @@
     transition-delay: 0s !important;
   }
 }
+
+/* ================= motion layer (HUD / acquisition look) ================= */
+.ovp { position: relative; }
+.ovp::before {
+  /* faint drifting survey grid behind everything */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 75%);
+  animation: ovpGrid 24s linear infinite;
+}
+@keyframes ovpGrid { to { background-position: 48px 48px, 48px 48px; } }
+
+.ovp__brand { display: inline-flex; align-items: center; gap: 8px; }
+.ovp__pulse {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+  animation: ovpPulse 2s ease-out infinite;
+}
+@keyframes ovpPulse {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+  100% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+}
+
+.ovp__title { animation: ovpTitle 0.9s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ovpTitle {
+  from { opacity: 0; letter-spacing: 0.3em; filter: blur(6px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+/* panels "acquire": wipe in from the top, de-blur, staggered */
+.ovp__overflow {
+  animation: ovpAcquire 1.1s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(0.15s + var(--i) * 0.12s);
+}
+@keyframes ovpAcquire {
+  0% { clip-path: inset(0 0 100% 0); filter: brightness(2.2) saturate(0) blur(8px); }
+  60% { clip-path: inset(0 0 0 0); filter: brightness(1.3) saturate(0.4) blur(2px); }
+  100% { clip-path: inset(0 0 0 0); filter: none; }
+}
+/* one bright line rides the wipe */
+.ovp__overflow::after {
+  content: '';
+  position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 5;
+  background: linear-gradient(90deg, transparent, #7dd3fc, transparent);
+  box-shadow: 0 0 18px 4px rgba(56, 189, 248, 0.55);
+  opacity: 0;
+  animation: ovpWipeLine 0.75s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(0.15s + var(--i) * 0.12s);
+  pointer-events: none;
+}
+@keyframes ovpWipeLine {
+  0% { top: 0; opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* scanning line on hover */
+.ovp__scan {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+  transition: opacity 0.3s;
+  overflow: hidden;
+}
+.ovp__scan::before {
+  content: '';
+  position: absolute; left: 0; right: 0; height: 38%;
+  top: -40%;
+  background: linear-gradient(to bottom, transparent, rgba(56, 189, 248, 0.10) 85%, rgba(125, 211, 252, 0.55) 99%, transparent);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.8);
+}
+.ovp__el:hover .ovp__scan { opacity: 1; }
+.ovp__el:hover .ovp__scan::before { animation: ovpScan 2.4s linear infinite; }
+@keyframes ovpScan { to { top: 100%; } }
+
+/* centre reticle on hover */
+.ovp__reticle {
+  position: absolute; z-index: 2; left: 50%; top: 42%;
+  width: 110px; height: 110px;
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s, transform 0.5s cubic-bezier(.2,.8,.2,1);
+}
+.ovp__reticle svg { width: 100%; height: 100%; fill: none; stroke: #7dd3fc; stroke-width: 1; }
+.ovp__reticle .ovp__ring { stroke-dasharray: 4 6; animation: ovpSpin 9s linear infinite; transform-origin: 50% 50%; }
+.ovp__reticle .ovp__ring2 { stroke-opacity: 0.35; stroke-dasharray: 60 30; animation: ovpSpin 14s linear infinite reverse; transform-origin: 50% 50%; }
+.ovp__reticle .ovp__dot { fill: #f5b83d; stroke: none; }
+@keyframes ovpSpin { to { transform: rotate(360deg); } }
+.ovp__el:hover .ovp__reticle { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+.ovp.s--el-active .ovp__reticle { opacity: 0 !important; }
+
+/* telemetry readout, top of the hovered panel */
+.ovp__tele {
+  position: absolute; z-index: 3; top: 22px; left: 22px; right: 22px;
+  display: flex; flex-wrap: wrap; gap: 4px 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px; letter-spacing: 0.08em; color: rgba(226, 232, 240, 0.85);
+  opacity: 0; transform: translateY(-6px);
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.ovp__el:hover .ovp__tele { opacity: 1; transform: none; }
+.ovp.s--el-active .ovp__tele { opacity: 0 !important; }
+.ovp__live { display: inline-flex; align-items: center; gap: 5px; color: #34d399; }
+.ovp__live i { width: 6px; height: 6px; border-radius: 50%; background: #34d399; animation: ovpBlink 1.2s steps(2) infinite; }
+@keyframes ovpBlink { 50% { opacity: 0.2; } }
+
+/* tools row slides up last */
+.ovp__bottom { animation: ovpUp 0.8s cubic-bezier(.2,.8,.2,1) 0.9s both; }
+@keyframes ovpUp { from { opacity: 0; transform: translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ovp *, .ovp *::before, .ovp *::after, .ovp::before { animation: none !important; }
+}
