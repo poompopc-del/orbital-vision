@@ -17,7 +17,6 @@ type Panel = {
   to: string;
   code: string;
   title: string;
-  short: string;
   desc: string;
   img: string;
   loc: { lat: number; lon: number };
@@ -28,14 +27,14 @@ type Panel = {
 
 const PANELS: Panel[] = [
   {
-    to: '/disaster?tab=map', code: 'HAZARD', short: 'Floods, hotspots, quakes and PM2.5 — live from open agency data', title: 'Disaster situation mode',
+    to: '/disaster?tab=map', code: 'HAZARD', title: 'Disaster situation mode',
     desc: 'Floods, hotspots, earthquakes, heavy rain, drought and PM2.5 across Thailand from open agency data — with a situation report.',
     // Ayutthaya old city, ringed by the Chao Phraya, Pa Sak and Lopburi rivers — flood-prone (2011)
     img: 'ayutthaya', loc: { lat: 14.356, lon: 100.566 },
     imgNote: 'Ayutthaya', fallback: 'linear-gradient(160deg,#3a2a22,#1b2023 70%)',
   },
   {
-    to: '/imagery?tab=flow', code: 'IMAGERY', short: 'Pick an area and a date, compare before and after, measure change', title: 'Satellite imagery',
+    to: '/imagery?tab=flow', code: 'IMAGERY', title: 'Satellite imagery',
     desc: 'Choose an area, pick images on the timeline, then choose what to do with them.',
     // Bang Krachao: the green river loop in the middle of Bangkok
     img: 'bangkrachao', loc: { lat: 13.683, lon: 100.565 },
@@ -50,21 +49,21 @@ const PANELS: Panel[] = [
     ],
   },
   {
-    to: '/imagery?tab=watch', code: 'WATCH', short: 'Automatic change checks along the borders, with a ready report', title: 'Border & area watch mode',
+    to: '/imagery?tab=watch', code: 'WATCH', title: 'Border & area watch mode',
     desc: 'Weekly change checks along the Cambodia, Malaysia and Myanmar borders, forests and disaster areas — with an OPP-style report.',
     // Aranyaprathet – Poipet border crossing (Thailand–Cambodia)
     img: 'aranyaprathet', loc: { lat: 13.663, lon: 102.548 },
     imgNote: 'Aranyaprathet – Poipet', fallback: 'linear-gradient(160deg,#2a3a26,#1b2023 70%)',
   },
   {
-    to: '/imagery?tab=advanced&task=dams', code: 'RID', short: 'Reservoir storage, inflow and release from the Royal Irrigation Department', title: 'Dam monitoring mode',
+    to: '/imagery?tab=advanced&task=dams', code: 'RID', title: 'Dam monitoring mode',
     desc: 'Current storage, inflow and release from the Royal Irrigation Department.',
     // Bhumibol Dam and its reservoir, Tak
-    img: 'bhumibol2', loc: { lat: 17.243, lon: 98.972 },
+    img: 'bhumibol', loc: { lat: 17.243, lon: 98.972 },
     imgNote: 'Bhumibol Dam, Tak', fallback: 'linear-gradient(160deg,#22323e,#1b2023 70%)',
   },
   {
-    to: '/track?tab=passes', code: 'PASS', short: 'When each satellite passes over your location', title: 'Satellite pass mode',
+    to: '/track?tab=passes', code: 'PASS', title: 'Satellite pass mode',
     desc: 'Pass times for NAPA, ISS or any satellite over your location.',
     // Suvarnabhumi Airport, Samut Prakan
     img: 'suvarnabhumi', loc: { lat: 13.690, lon: 100.750 },
@@ -96,24 +95,13 @@ export default function Home() {
   return (
     <div className={cls}>
       <div className="ovp__top">
-        <div className="ovp__hero">
-          <div className="ovp__brand">Orbital Vision · {t('Satellite area watch')}</div>
-          <h1 className="ovp__title">{t('See what changed on the ground — from space')}</h1>
-          <p className="ovp__sub">{t('Pick a mode below: the system finds suitable Sentinel-2 and Landsat images and runs the analysis for you.')}</p>
+        <div>
+          <div className="ovp__brand">Orbital Vision</div>
+          <h1 className="ovp__title">{t('Select a mode')}</h1>
+          <p className="ovp__sub">{t('Each mode finds suitable satellite images and runs the analysis automatically.')}</p>
         </div>
-        <div className="ovp__kpis">
-          <div className="ovp__kpi">
-            <b>{status === 'ready' ? sats.length : '—'}</b>
-            <span>{t('satellites tracked live')}</span>
-          </div>
-          <div className="ovp__kpi">
-            <b>10 m</b>
-            <span>{t('Sentinel-2 image detail')}</span>
-          </div>
-          <div className="ovp__kpi">
-            <b>{t('5 modes')}</b>
-            <span>{t('disaster · imagery · border · dams · passes')}</span>
-          </div>
+        <div className="ovp__badges">
+          {status === 'ready' && <Badge tone="cyan">{sats.length} {t('satellites')} · SGP4</Badge>}
           {aoi && <Badge>{t('Last area')}: {aoi.name} · {areaKm2(aoi.geometry).toFixed(1)} km²</Badge>}
         </div>
       </div>
@@ -151,8 +139,6 @@ export default function Home() {
                   <div className="ovp__preview">
                     <span className="ovp__code">MODE · {p.code}</span>
                     <h2 className="ovp__heading">{t(p.title)}</h2>
-                    <p className="ovp__short">{t(p.short)}</p>
-                    <span className="ovp__cta">{t('Open')} →</span>
                   </div>
                   <div className="ovp__place">
                     {p.imgNote}
