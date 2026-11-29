@@ -9,7 +9,7 @@ const PLACES = {
   ayutthaya: { lat: 14.356, lon: 100.566, w: 0.13 },
   bangkrachao: { lat: 13.683, lon: 100.565, w: 0.16 },
   aranyaprathet: { lat: 13.663, lon: 102.548, w: 0.12 },
-  bhumibol: { lat: 17.243, lon: 98.972, w: 0.1 },
+  bhumibol2: { lat: 17.2425, lon: 98.978, w: 0.06 },
   suvarnabhumi: { lat: 13.69, lon: 100.75, w: 0.08 },
 };
 const WIDTHS = [160, 1600];
