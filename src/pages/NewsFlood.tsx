@@ -308,7 +308,6 @@ export function NewsFloodMap() {
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-cyan-400">FLOOD NEWS · GEOLOCATE · VERIFY</div>
           <h2 className="text-lg font-semibold text-white">{L('ข่าวน้ำท่วม → พิกัด → ภาพดาวเทียม', 'Flood news → location → imagery')}</h2>
-          <p className="text-[11px] text-muted">{L('ดึงข่าวจากสำนักข่าวและหน่วยงานรัฐ อ่านชื่อตำบล/อำเภอ/จังหวัดในข่าวเพื่อหาพิกัด แล้วตรวจน้ำท่วมด้วยภาพดาวเทียมล่าสุด', 'News from outlets and government sites, located from the place names in the story, then checked against the latest satellite images')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -577,7 +576,6 @@ function PlacePanel({ p, articles, onClose, onPin, pinning }: { p: NewsPlace; ar
             );
           })}
         </div>
-        <p className="mt-2 text-[10px] text-muted">{L('ตำแหน่งได้จากชื่อสถานที่ที่เขียนในข่าว ไม่ได้อ่านจากภาพข่าว ถ้าภาพแสดงจุดที่ต่างออกไปให้ปักหมุดเอง', 'Location comes from place names in the text, not from the photo; pin manually if the photo shows elsewhere')}</p>
       </div>
     </div>
   );
@@ -647,7 +645,6 @@ export function NewsFloodReport() {
     <div className="mx-auto max-w-3xl p-4">
       <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-cyan-400">FLOOD NEWS REPORT</div>
       <h2 className="text-lg font-semibold text-white">{L('รายงานน้ำท่วมจากข่าวและภาพดาวเทียม', 'Flood report from news and imagery')}</h2>
-      <p className="text-[11px] text-muted">{L('หน้าปก → ภาพรวมตำแหน่ง → หน้าละ 1 พื้นที่ (ข่าว + ภาพล่าสุด + ผลวิเคราะห์) → วิธีการและแหล่งข้อมูล', 'Cover → overview → one page per place (news + latest image + result) → method & sources')}</p>
       <div className="mt-3 space-y-2 rounded-md border border-line bg-white/5 p-3">
         <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded border border-line bg-ink-950 px-2 py-1.5 text-sm text-white" />
         <div className="flex flex-wrap items-center gap-1.5">

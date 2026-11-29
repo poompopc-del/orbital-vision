@@ -98,7 +98,6 @@ export default function Home() {
         <div>
           <div className="ovp__brand">Orbital Vision</div>
           <h1 className="ovp__title">{t('Select a mode')}</h1>
-          <p className="ovp__sub">{t('Each mode finds suitable satellite images and runs the analysis automatically.')}</p>
         </div>
         <div className="ovp__badges">
           {status === 'ready' && <Badge tone="cyan">{sats.length} {t('satellites')} · SGP4</Badge>}

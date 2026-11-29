@@ -168,7 +168,6 @@ export function DisasterMap() {
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-cyan-400">THAILAND · DISASTER INTELLIGENCE</div>
           <h2 className="text-lg font-semibold text-white">{L('แผนที่สถานการณ์ภัยพิบัติ', 'Disaster situation map')}</h2>
-          <p className="text-[11px] text-muted">{L('รวมข้อมูลเปิดจากหน่วยงานไทยและนานาชาติ ทุกจุดลิงก์กลับไปยังแหล่งต้นทาง', 'Open data from Thai and international agencies; every item links back to its source')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -445,12 +444,6 @@ export function DisasterSources() {
             </tbody>
           </table>
         </div>
-        <Notice>
-          {L(
-            'ไม่มีแหล่งใดถูกสมมติว่าใช้งานได้: ทุกแหล่งถูกเรียกจริงทุกครั้งที่ดึงข้อมูล ถ้าล้มเหลวจะแสดง “error” และไม่แสดงข้อมูลเก่าเป็นข้อมูลปัจจุบัน · GISTDA ต้องสมัคร API key (ฟรี) ก่อนจึงจะเชื่อมได้ · ปภ. ยังไม่พบ API สาธารณะแบบเครื่องอ่านได้',
-            'No source is assumed to work: each is called on every refresh; failures show “error” and old data is never shown as current · GISTDA needs a (free) API key before it can be connected · No machine-readable public API was found for DDPM.',
-          )}
-        </Notice>
       </div>
     </div>
   );
@@ -494,7 +487,6 @@ export function DisasterReport() {
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-cyan-400">SITUATION REPORT</div>
           <h2 className="text-lg font-semibold text-white">{L('รายงานสถานการณ์ภัยพิบัติ', 'Disaster situation report')}</h2>
-          <p className="text-[11px] text-muted">{L('สรุปจากข้อมูลที่ดึงล่าสุด: ภาพรวม → แผนที่ → ตารางรายจังหวัด → เหตุการณ์สำคัญ → ประกาศเตือนภัย → ผลวิเคราะห์ภาพดาวเทียม → แหล่งข้อมูลและเวลา', 'From the latest fetch: overview → map → by province → key events → warnings → imagery assessments → sources & times')}</p>
         </div>
         <Panel>
           <div className="space-y-2">
@@ -513,7 +505,6 @@ export function DisasterReport() {
           <Button disabled={!snap} onClick={csv}>{L('ตารางเหตุการณ์ CSV', 'Events CSV')}</Button>
         </div>
         {err && <Notice tone="bad">{err}</Notice>}
-        <Notice>{L('ภาพก่อน–หลังรายพื้นที่ของการวิเคราะห์ผลกระทบ ใช้รายงานในหน้า “เฝ้าระวังพื้นที่ → รายงาน” ซึ่งมีหน้าละ 1 พื้นที่', 'Per-area before/after pages are in “Monitor areas → Report”.')}</Notice>
       </div>
     </div>
   );

@@ -119,8 +119,6 @@ export default function Layout() {
             <span className="text-[15px] font-bold tracking-[0.18em] text-white">
               ORBITAL <span className="bg-gradient-to-r from-cyan-300 to-cyan-500 bg-clip-text text-transparent">VISION</span>
             </span>
-            <span className="hidden h-4 w-px bg-white/10 lg:inline-block" />
-            <span className="hidden text-[12px] text-muted lg:inline">{t('Multi-provider satellite imagery & tasking')}</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline">

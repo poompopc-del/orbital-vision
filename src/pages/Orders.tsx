@@ -188,8 +188,6 @@ export default function Orders() {
 
           <div className="mt-4 space-y-2 rounded border border-line p-3">
             <div className="label">{t('Record a status update')}</div>
-            <p className="text-[11px] text-muted">{t('No provider API is integrated, so provider-side statuses can only be entered by you and are stored as')} <b>{t('user-reported')}</b>.
-            </p>
             <Select value={nextStatus} onChange={(e) => setNextStatus(e.target.value as RequestStatus)}>
               {STATUS_ORDER.map((s) => <option key={s} value={s}>{t(STATUS_META[s].label)}{STATUS_META[s].providerSide ? ` ${t('(user-reported)')}` : ''}</option>)}
             </Select>

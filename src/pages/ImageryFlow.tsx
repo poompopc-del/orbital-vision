@@ -138,7 +138,6 @@ export default function ImageryFlow() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-lg font-semibold text-white">{L('ภาพดาวเทียม', 'Satellite imagery')}</h2>
-              <p className="text-[11px] text-muted">{L('เลือกพื้นที่ → เลือกภาพ → เลือกการวิเคราะห์', 'Choose an area → pick images → choose an analysis')}</p>
             </div>
             <button onClick={() => setSideOpen(false)} className="shrink-0 rounded border border-line px-2 py-0.5 text-[11px] text-slate-300 hover:text-white">« {L('ซ่อนแผง', 'Hide panel')}</button>
           </div>

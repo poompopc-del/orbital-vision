@@ -4,9 +4,8 @@ import GlobeHost from '../components/GlobeHost';
 import AoiPicker from '../components/AoiPicker';
 import CountryHighlight from '../components/CountryHighlight';
 import SatPicker from '../components/SatPicker';
-import PassClassNote from '../components/PassClassNote';
 import PassDetailTable from '../components/PassDetailTable';
-import { Badge, Button, Field, Input, Notice, Panel, Select, Spinner, cx } from '../components/ui';
+import { Badge, Button, Field, Input, Panel, Select, Spinner, cx } from '../components/ui';
 import { Cesium, CYAN } from '../lib/cesium';
 import { setLiveClock, useSatPoints } from '../components/satLayer';
 import { centroid } from '../lib/geo';
@@ -544,7 +543,6 @@ export default function PassTracker() {
           <h1 className="text-base font-semibold text-white">{t('When satellites pass over my area')}</h1>
         </div>
 
-        <PassClassNote active="pass" />
 
         <Panel title={t('Observer location')}>
           <AoiPicker viewer={viewer} compact />
@@ -686,9 +684,6 @@ export default function PassTracker() {
             </div>
           </Panel>
         )}
-        <Notice>
-          {t('A pass is when the satellite is above your horizon (above the minimum elevation). Times are SGP4 estimates from public elements and can drift by minutes when elements are old. Seeing a satellite with the naked eye also needs it sunlit while your sky is dark.')}
-        </Notice>
       </aside>
 
       <div ref={mapBox} className="relative min-h-[360px] flex-1 bg-ink-950">
@@ -788,7 +783,6 @@ export default function PassTracker() {
             <div className="mt-1.5 flex flex-wrap gap-1">
               <Badge tone={selPass.confidence.tone}>{selPass.confidence.label}</Badge>
             </div>
-            <p className="mt-1.5 text-[10px] text-muted">{t('Green dot = rise, white dot = highest point. Centre of the plot is straight overhead.')}</p>
           </div>
         )}
       </div>
