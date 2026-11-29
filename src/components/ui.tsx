@@ -131,7 +131,7 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | '
   );
 }
 
-export function PageHeader({ code, title, sub, right }: { code: string; title: string; sub?: string; right?: ReactNode }) {
+export function PageHeader({ code, title, right }: { code: string; title: string; sub?: string; right?: ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
@@ -140,7 +140,6 @@ export function PageHeader({ code, title, sub, right }: { code: string; title: s
           {code}
         </div>
         <h1 className="mt-1.5 text-xl font-bold tracking-tight text-white">{title}</h1>
-        {sub && <p className="mt-1 max-w-3xl text-[13px] text-muted">{sub}</p>}
       </div>
       {right}
     </div>
