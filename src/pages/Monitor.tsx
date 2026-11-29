@@ -1156,7 +1156,6 @@ export function MonitorWatch() {
           </button>
           <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-cyan-400">MODE · WATCH</div>
           <h2 className="text-lg font-semibold text-white">{L('เฝ้าระวังการเปลี่ยนแปลงพื้นที่', 'Area change monitoring')}</h2>
-          <p className="text-[11px] text-muted">{L('ชายแดน ป่าไม้ และสาธารณภัย · เทียบภาพดาวเทียมล่าสุดกับภาพก่อนหน้าโดยอัตโนมัติ', 'Borders, forests and disasters · the latest imagery is compared with an earlier reference automatically')}</p>
         </div>
 
         <CloudBar />
@@ -2271,7 +2270,6 @@ export function MonitorReport() {
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-cyan-400">REPORT · OPP</div>
           <h2 className="text-lg font-semibold text-white">{L('สร้างรายงานจากผลการเฝ้าระวัง', 'Build a report from monitoring results')}</h2>
-          <p className="text-[11px] text-muted">{L('หน้าแนวนอน 16:9 · ปก → ข้อค้นพบและแผนที่ภาพรวม → หน้าละ 1 พื้นที่ → วิธีการและแหล่งข้อมูล · ทุกตัวเลขมาจากผลการตรวจจริง', '16:9 landscape · cover → key findings & overview map → one page per area → method & sources · every number comes from actual runs')}</p>
         </div>
         <Panel>
           <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
@@ -2307,12 +2305,6 @@ export function MonitorReport() {
           <Button disabled={!items.length} onClick={() => downloadJson('monitoring-results.geojson', resultsGeoJson(items))}>GeoJSON</Button>
         </div>
         {err && <Notice tone="bad">{err}</Notice>}
-        <Notice>
-          {L(
-            'รายงานเปิดในแท็บใหม่ กด “บันทึกเป็น PDF / พิมพ์” แล้วเลือกปลายทาง “บันทึกเป็น PDF” และเปิด “กราฟิกพื้นหลัง” · แผนที่ฐานโหลดจาก Esri ต้องต่ออินเทอร์เน็ต · ผลการตรวจเก็บในเบราว์เซอร์นี้เท่านั้น',
-            'The report opens in a new tab: press “Save as PDF / Print”, choose “Save as PDF” and enable “Background graphics”. The basemap loads from Esri (online). Results are stored in this browser only.',
-          )}
-        </Notice>
       </div>
     </div>
   );

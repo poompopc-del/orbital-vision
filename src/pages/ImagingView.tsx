@@ -3,8 +3,7 @@ import { t } from '../i18n';
 import GlobeHost from '../components/GlobeHost';
 import AoiPicker from '../components/AoiPicker';
 import SatPicker from '../components/SatPicker';
-import PassClassNote from '../components/PassClassNote';
-import { Badge, Button, Notice, Panel, Spinner } from '../components/ui';
+import { Badge, Button, Panel, Spinner } from '../components/ui';
 import { Cesium, showAoi } from '../lib/cesium';
 import { useSatPoints, setLiveClock } from '../components/satLayer';
 import { groundTrack, haversineKm, propagateSubPoint } from '../lib/orbit';
@@ -106,11 +105,7 @@ export default function ImagingView() {
           <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-cyan-400">📷 {t('Imaging view')}</div>
           <h1 className="text-base font-semibold text-white">{t('Where imaging satellites can see')}</h1>
         </div>
-        <Notice>
-          {t('Strips show the nominal documented swath under each satellite (last 10 min faint, next 10 min bright). They show where a sensor could image, not where it actually is imaging.')}
-        </Notice>
 
-        <PassClassNote active="opportunity" />
 
         <SatPicker sensors={IMAGING} title={t('Imaging satellites')} />
 
@@ -175,7 +170,6 @@ export default function ImagingView() {
                 ))}
               </ul>
             )}
-            <p className="mt-2 text-[10px] leading-snug text-muted">{t('Optical night passes are hidden. Estimates only — not confirmed by any provider.')}</p>
           </Panel>
         )}
       </aside>

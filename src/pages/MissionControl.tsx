@@ -353,9 +353,6 @@ export default function MissionControl() {
               <p className="text-[10px] leading-snug text-warn">{t('Replays use the current public element sets propagated backwards. Archived historical elements require a Space-Track account (not integrated), so accuracy drops the further you go from each epoch.')} </p>
             </div>
           )}
-          {mode === 'coverage' && (
-            <p className="mt-2 text-[10px] leading-snug text-muted">{t('Shows the next ~10 min of nominal swath for satellites with documented swath widths, at 30× speed. Estimates only — not imaging plans.')} </p>
-          )}
           <div className="mt-2 grid grid-cols-3 gap-1.5">
             <Button variant={!scene2d ? 'active' : 'ghost'} onClick={() => setScene2d(false)}>3D</Button>
             <Button variant={scene2d ? 'active' : 'ghost'} onClick={() => setScene2d(true)}>2D</Button>
