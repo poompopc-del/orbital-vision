@@ -187,7 +187,7 @@ export default function MissionControl() {
           font: '11px "JetBrains Mono", monospace',
           fillColor: Cesium.Color.WHITE,
           showBackground: true,
-          backgroundColor: Cesium.Color.fromCssColorString('#1b2023').withAlpha(0.85),
+          backgroundColor: Cesium.Color.fromCssColorString('#111925').withAlpha(0.85),
           pixelOffset: new Cesium.Cartesian2(0, -18),
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
         },

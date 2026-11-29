@@ -236,7 +236,7 @@ nwr["amenity"~"^(police|school|place_of_worship|hospital|clinic)$"]["name"]${bb}
             point: { pixelSize: k === 'town' ? 7 : 5, color: col, outlineColor: black, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: dist },
             label: {
               text: st.prefix + nm,
-              font: `bold ${st.px}px "IBM Plex Sans Thai", "Sarabun", "Tahoma", sans-serif`,
+              font: `bold ${st.px}px "Noto Sans Thai", "Sarabun", "Tahoma", sans-serif`,
               fillColor: col,
               outlineColor: black,
               outlineWidth: 4,
@@ -325,7 +325,7 @@ export default function OsmTools({ viewer }: { viewer: Cesium.Viewer | null }) {
       position: Cesium.Cartesian3.fromDegrees(h.lon, h.lat),
       point: { pixelSize: 12, color: Cesium.Color.fromCssColorString('#ef4444'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       label: {
-        text: h.label.split(',')[0], font: 'bold 14px "IBM Plex Sans Thai", "Sarabun", sans-serif', fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 4,
+        text: h.label.split(',')[0], font: 'bold 14px "Noto Sans Thai", "Sarabun", sans-serif', fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 4,
         style: Cesium.LabelStyle.FILL_AND_OUTLINE, showBackground: true, backgroundColor: Cesium.Color.fromCssColorString('#7f1d1d').withAlpha(0.85),
         pixelOffset: new Cesium.Cartesian2(0, -20), disableDepthTestDistance: Number.POSITIVE_INFINITY,
       },

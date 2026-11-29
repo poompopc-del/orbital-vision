@@ -60,7 +60,7 @@ function loadColors(): Record<string, string> {
 const arrowCache = new Map<string, string>();
 function arrowIcon(color: string) {
   if (!arrowCache.has(color)) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 1 L18 18 L10 13 L2 18 Z" fill="${color}" stroke="#1b2023" stroke-width="1.2"/></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 1 L18 18 L10 13 L2 18 Z" fill="${color}" stroke="#111925" stroke-width="1.2"/></svg>`;
     arrowCache.set(color, `data:image/svg+xml;base64,${btoa(svg)}`);
   }
   return arrowCache.get(color)!;
@@ -109,11 +109,11 @@ function SkyPlot({ pass }: { pass: VisiblePass }) {
       <line x1={20} y1={100} x2={180} y2={100} stroke="rgba(148,178,214,0.12)" />
       <line x1={100} y1={20} x2={100} y2={180} stroke="rgba(148,178,214,0.12)" />
       {[['N', 100, 12], ['E', 190, 103], ['S', 100, 196], ['W', 8, 103]].map(([l, x, y]) => (
-        <text key={l as string} x={x as number} y={y as number} textAnchor="middle" fontSize="9" fill="#939d9a" fontFamily="JetBrains Mono, monospace">{l}</text>
+        <text key={l as string} x={x as number} y={y as number} textAnchor="middle" fontSize="9" fill="#8b98a9" fontFamily="JetBrains Mono, monospace">{l}</text>
       ))}
       <text x={104} y={100 - R * (2 / 3) - 2} fontSize="7" fill="#5c6878">30°</text>
       <text x={104} y={100 - R * (1 / 3) - 2} fontSize="7" fill="#5c6878">60°</text>
-      <path d={path} fill="none" stroke="#91a58d" strokeWidth={2} />
+      <path d={path} fill="none" stroke="#38bdf8" strokeWidth={2} />
       <circle cx={ax} cy={ay} r={3.5} fill="#4fd18b" />
       <circle cx={tx} cy={ty} r={3.5} fill="#fff" />
     </svg>
@@ -245,10 +245,10 @@ export default function PassTracker() {
       point: { pixelSize: 9, color: CYAN, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
       label: {
         text: observer.name,
-        font: '11px "IBM Plex Mono", monospace',
+        font: '11px "JetBrains Mono", monospace',
         fillColor: Cesium.Color.WHITE,
         showBackground: true,
-        backgroundColor: Cesium.Color.fromCssColorString('#1b2023').withAlpha(0.85),
+        backgroundColor: Cesium.Color.fromCssColorString('#111925').withAlpha(0.85),
         pixelOffset: new Cesium.Cartesian2(0, -16),
       },
     });
@@ -353,7 +353,7 @@ export default function PassTracker() {
           font: `${isSel ? 12 : 10}px Inter, sans-serif`,
           fillColor: Cesium.Color.WHITE,
           showBackground: true,
-          backgroundColor: Cesium.Color.fromCssColorString('#1b2023').withAlpha(0.8),
+          backgroundColor: Cesium.Color.fromCssColorString('#111925').withAlpha(0.8),
           pixelOffset: new Cesium.Cartesian2(0, -12),
           distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, isSel ? 3e7 : 9e6),
           disableDepthTestDistance: Number.POSITIVE_INFINITY,

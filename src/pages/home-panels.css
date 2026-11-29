@@ -17,7 +17,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: #141719;
+  background: #0b111a;
 }
 
 /* ---------- header strip ---------- */
@@ -31,10 +31,10 @@
   transition: opacity 0.4s, transform 0.4s;
 }
 .ovp__brand {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
   letter-spacing: 0.32em;
-  color: #91a58d;
+  color: #38bdf8;
   text-transform: uppercase;
 }
 .ovp__title {
@@ -47,7 +47,7 @@
 .ovp__sub {
   margin-top: 4px;
   font-size: 13px;
-  color: #939d9a;
+  color: #8b98a9;
 }
 .ovp__badges {
   display: flex;
@@ -72,8 +72,8 @@
   left: var(--x);
   width: var(--pw);
   height: 100%;
-  border-radius: 2px;
-  background: #1b2023;
+  border-radius: 10px;
+  background: #111925;
   outline: none;
   cursor: pointer;
   /* closing: content out → width back → others return */
@@ -85,7 +85,7 @@
     z-index 0s 1.3s;
 }
 .ovp__el:focus-visible {
-  box-shadow: 0 0 0 2px #91a58d;
+  box-shadow: 0 0 0 2px #38bdf8;
 }
 
 .ovp__overflow {
@@ -132,14 +132,14 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(20, 23, 25, 0.15) 0%, rgba(20, 23, 25, 0.05) 45%, rgba(20, 23, 25, 0.85) 100%);
+    linear-gradient(180deg, rgba(11, 17, 26, 0.15) 0%, rgba(11, 17, 26, 0.05) 45%, rgba(11, 17, 26, 0.85) 100%);
 }
 /* dim every panel while the pointer is over the stage, except the hovered one */
 .ovp__dim {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: rgba(15, 18, 19, 0.55);
+  background: rgba(7, 11, 18, 0.55);
   opacity: 0;
   transition: opacity 0.5s;
   pointer-events: none;
@@ -167,14 +167,14 @@
   transition: opacity 0.3s 1.2s, transform 0.3s 1.2s;
 }
 .ovp__code {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 9px;
   letter-spacing: 0.24em;
-  color: #b7c6b3;
-  border: 1px solid rgba(183, 198, 179, 0.35);
-  border-radius: 2px;
+  color: #7dd3fc;
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  border-radius: 10px;
   padding: 3px 7px;
-  background: rgba(20, 23, 25, 0.45);
+  background: rgba(11, 17, 26, 0.45);
 }
 .ovp__heading {
   max-width: 220px;
@@ -196,16 +196,16 @@
   z-index: 3;
   font-size: 11px;
   font-weight: 500;
-  color: #e6e9e7;
+  color: #e2e8f0;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
   transition: opacity 0.3s;
 }
 .ovp__place span {
   display: block;
   margin-top: 2px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
-  color: #b7c6b3;
+  color: #7dd3fc;
 }
 .ovp__el:hover .ovp__place,
 .ovp.s--el-active .ovp__place {
@@ -221,14 +221,14 @@
   opacity: 0;
   transition: opacity 0.3s, inset 0.4s var(--ease);
   background:
-    linear-gradient(#91a58d, #91a58d) top left / 18px 1.5px,
-    linear-gradient(#91a58d, #91a58d) top left / 1.5px 18px,
-    linear-gradient(#91a58d, #91a58d) top right / 18px 1.5px,
-    linear-gradient(#91a58d, #91a58d) top right / 1.5px 18px,
-    linear-gradient(#91a58d, #91a58d) bottom left / 18px 1.5px,
-    linear-gradient(#91a58d, #91a58d) bottom left / 1.5px 18px,
-    linear-gradient(#91a58d, #91a58d) bottom right / 18px 1.5px,
-    linear-gradient(#91a58d, #91a58d) bottom right / 1.5px 18px;
+    linear-gradient(#38bdf8, #38bdf8) top left / 18px 1.5px,
+    linear-gradient(#38bdf8, #38bdf8) top left / 1.5px 18px,
+    linear-gradient(#38bdf8, #38bdf8) top right / 18px 1.5px,
+    linear-gradient(#38bdf8, #38bdf8) top right / 1.5px 18px,
+    linear-gradient(#38bdf8, #38bdf8) bottom left / 18px 1.5px,
+    linear-gradient(#38bdf8, #38bdf8) bottom left / 1.5px 18px,
+    linear-gradient(#38bdf8, #38bdf8) bottom right / 18px 1.5px,
+    linear-gradient(#38bdf8, #38bdf8) bottom right / 1.5px 18px;
   background-repeat: no-repeat;
 }
 .ovp__el:hover .ovp__frame,
@@ -263,7 +263,7 @@
   transition: transform 0.5s, opacity 0.3s;
 }
 .ovp__index-back {
-  color: rgba(183, 198, 179, 0.18);
+  color: rgba(125, 211, 252, 0.18);
   opacity: 0;
   transition: opacity 0.25s 0.25s;
 }
@@ -390,16 +390,16 @@
 .ovp__mode {
   display: block;
   border: 1px solid rgba(147, 157, 154, 0.25);
-  border-radius: 2px;
+  border-radius: 10px;
   padding: 9px 12px;
   font-size: 13px;
-  color: #e6e9e7;
-  background: rgba(27, 32, 35, 0.6);
+  color: #e2e8f0;
+  background: rgba(17, 25, 37, 0.6);
   transition: border-color 0.2s, background 0.2s, color 0.2s;
 }
 .ovp__mode:hover {
-  border-color: rgba(145, 165, 141, 0.7);
-  background: rgba(145, 165, 141, 0.1);
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(56, 189, 248, 0.1);
   color: #fff;
 }
 .ovp__open {
@@ -408,23 +408,23 @@
   gap: 10px;
   align-self: flex-start;
   margin-top: 22px;
-  border-radius: 2px;
+  border-radius: 10px;
   padding: 12px 20px;
   font-size: 14px;
   font-weight: 600;
-  color: #141719;
-  background: #91a58d;
+  color: #0b111a;
+  background: #38bdf8;
   transition: background 0.2s, gap 0.3s;
 }
 .ovp__open:hover {
-  background: #b7c6b3;
+  background: #7dd3fc;
   gap: 16px;
 }
 .ovp__credit {
   position: absolute;
   right: 44px;
   bottom: 30px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 9px;
   letter-spacing: 0.12em;
   color: rgba(203, 213, 225, 0.6);
@@ -461,7 +461,7 @@
   width: 100%;
   height: 3px;
   margin-top: -1.5px;
-  border-radius: 2px;
+  border-radius: 10px;
   background: #fff;
 }
 .ovp__close::before { transform: rotate(45deg) translateX(110%); }
@@ -476,7 +476,7 @@
 }
 .ovp__close:hover::before,
 .ovp__close:hover::after {
-  background: #91a58d;
+  background: #38bdf8;
 }
 
 /* ---------- footer strip ---------- */
@@ -497,14 +497,14 @@
 }
 .ovp__tool {
   border: 1px solid rgba(147, 157, 154, 0.14);
-  border-radius: 2px;
+  border-radius: 10px;
   padding: 5px 12px;
   font-size: 12px;
   color: #c8cecb;
   transition: border-color 0.2s, color 0.2s;
 }
 .ovp__tool:hover {
-  border-color: rgba(145, 165, 141, 0.6);
+  border-color: rgba(56, 189, 248, 0.6);
   color: #fff;
 }
 .ovp__note {

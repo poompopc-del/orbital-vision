@@ -14,27 +14,31 @@ body,
 
 body {
   margin: 0;
-  background: #141719;
-  color: #e6e9e7;
-  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', Inter, system-ui, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(56, 189, 248, 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(129, 140, 248, 0.05), transparent 60%),
+    #0b111a;
+  color: #e2e8f0;
+  font-family: Inter, 'Noto Sans Thai', system-ui, sans-serif;
   font-size: 13px;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
 }
 
 @layer components {
   .label {
-    @apply font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted;
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
   }
   .scroll-thin {
     scrollbar-width: thin;
-    scrollbar-color: #3d4549 transparent;
+    scrollbar-color: #2a3a4e transparent;
   }
 }
 
 /* --- Cesium widget restyle (keep attribution visible, just quieter) --- */
 .cesium-viewer,
 .cesium-widget {
-  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  font-family: Inter, 'Noto Sans Thai', system-ui, sans-serif;
 }
 .cesium-widget-credits {
   font-size: 10px !important;
@@ -44,22 +48,22 @@ body {
   bottom: 2px !important;
 }
 .cesium-viewer-timelineContainer {
-  background: rgba(27, 32, 35, 0.96) !important;
-  border-top: 1px solid #343b3f;
+  background: rgba(17, 25, 37, 0.96) !important;
+  border-top: 1px solid #253244;
 }
 .cesium-timeline-main {
   border: none !important;
 }
 .cesium-timeline-bar {
-  background: linear-gradient(#23292d, #1b2023) !important;
+  background: linear-gradient(#1a2533, #111925) !important;
 }
 .cesium-timeline-ticLabel {
-  color: #939d9a !important;
-  font-family: 'IBM Plex Mono', monospace;
+  color: #8b98a9 !important;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 9px;
 }
 .cesium-timeline-needle {
-  background: #d5aa69 !important;
+  background: #f5b83d !important;
 }
 .cesium-viewer-animationContainer {
   transform: scale(0.8);
@@ -68,21 +72,25 @@ body {
 .cesium-animation-theme {
   visibility: hidden;
 }
-.cesium-animation-themeNormal { color: #23292d; }
-.cesium-animation-themeHover { color: #2c3337; }
-.cesium-animation-themeSelect { color: #d5aa69; }
+.cesium-animation-themeNormal { color: #1a2533; }
+.cesium-animation-themeHover { color: #223044; }
+.cesium-animation-themeSelect { color: #f5b83d; }
 .cesium-animation-themeDisabled { color: #333; }
-.cesium-animation-themeKnob { color: #1b2023; }
-.cesium-animation-themePointer { color: #d5aa69; }
-.cesium-animation-themeSwoosh { color: #e4c38f; }
-.cesium-animation-themeSwooshHover { color: #e4c38f; }
+.cesium-animation-themeKnob { color: #111925; }
+.cesium-animation-themePointer { color: #f5b83d; }
+.cesium-animation-themeSwoosh { color: #fcd34d; }
+.cesium-animation-themeSwooshHover { color: #fcd34d; }
 
 input[type='range'] {
-  accent-color: #91a58d;
+  accent-color: #38bdf8;
 }
 
 /* thin, quiet scrollbars everywhere (WebKit) */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #3a4246; border-radius: 4px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb { background: #2a3a4e; border-radius: 4px; border: 2px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-track { background: transparent; }
-::selection { background: rgba(213, 170, 105, 0.35); }
+::selection { background: rgba(245, 184, 61, 0.35); }
+
+/* keyboard focus ring everywhere */
+:focus-visible { outline: 2px solid rgba(56, 189, 248, 0.7); outline-offset: 1px; }
+button, a { -webkit-tap-highlight-color: transparent; }
