@@ -285,9 +285,9 @@ export default function GisWorkspace() {
       /* tainted canvas — skip snapshot */
     }
     const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>ORBITAL VISION report</title>
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>RIGEL report</title>
 <style>body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;color:#111;padding:0 16px}h1{font-size:20px}h2{font-size:15px;margin-top:22px;border-bottom:1px solid #ccc}li{margin:2px 0;font-size:13px}img{max-width:100%;border:1px solid #ccc}small{color:#666}</style></head><body>
-<h1>ORBITAL VISION — GIS analysis report</h1>
+<h1>RIGEL — GIS analysis report</h1>
 <small>${esc(fmtLocal(new Date()))} (Asia/Bangkok)</small>
 ${img ? `<h2>Map</h2><img src="${img}" alt="map snapshot">` : ''}
 <h2>Area of interest</h2>
@@ -300,7 +300,7 @@ ${report.map((s) => `<h2>${esc(s.title)}</h2><ul>${s.lines.map((x) => `<li>${esc
 </body></html>`;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    a.download = `orbital-vision-report-${new Date().toISOString().slice(0, 10)}.html`;
+    a.download = `rigel-report-${new Date().toISOString().slice(0, 10)}.html`;
     a.click();
   };
 

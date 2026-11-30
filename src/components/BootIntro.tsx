@@ -44,8 +44,9 @@ export default function BootIntro() {
           <img src="/isr-logo.png" alt="" />
         </div>
         <div className="ov-boot__title">
-          ORBITAL <span>VISION</span>
+          <span>RIGEL</span>
         </div>
+        <div className="ov-boot__sub">RECONNAISSANCE IMAGERY GROUND-CHANGE EVALUATION LAYER</div>
         <div className="ov-boot__sub">ISR DIVISION · กองลาดตระเวนและเฝ้าตรวจทางอวกาศ</div>
         <div className="ov-boot__bar"><i style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
         <div className="ov-boot__status">

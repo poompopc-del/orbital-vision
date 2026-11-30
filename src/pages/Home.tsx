@@ -96,7 +96,7 @@ export default function Home() {
     <div className={cls}>
       <div className="ovp__top">
         <div>
-          <div className="ovp__brand"><span className="ovp__pulse" />Orbital Vision · ISR Division</div>
+          <div className="ovp__brand"><span className="ovp__pulse" />RIGEL · ISR Division</div>
           <h1 className="ovp__title">{t('Select a mode')}</h1>
         </div>
         <div className="ovp__badges">

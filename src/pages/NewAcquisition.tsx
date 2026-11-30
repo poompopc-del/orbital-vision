@@ -92,7 +92,7 @@ export default function NewAcquisition() {
   const requestPackage = (r: AcquisitionRequest) => ({
     type: 'FeatureCollection',
     properties: {
-      generator: 'ORBITAL VISION',
+      generator: 'RIGEL',
       notice: 'Request package prepared locally. It is NOT an order and has not been sent to or accepted by any provider.',
       requestId: r.id,
       title: r.title,
@@ -251,7 +251,7 @@ export default function NewAcquisition() {
                   variant="primary"
                   onClick={async () => {
                     const r = await persist('awaiting_confirmation', 'Request package exported for manual submission');
-                    downloadJson(`orbital-vision-request-${r.id.slice(0, 8)}.geojson`, requestPackage(r));
+                    downloadJson(`rigel-request-${r.id.slice(0, 8)}.geojson`, requestPackage(r));
                     setMsg('Package downloaded. Status: Awaiting confirmation — submit it via the official channel, then confirm below.');
                   }}
                 >{t('Export request package')} </Button>

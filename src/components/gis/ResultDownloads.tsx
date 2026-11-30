@@ -65,7 +65,7 @@ export default function ResultDownloads({ title, before, after, result, legend, 
         panels.push({ img: a, caption: `${t('After')}: ${sceneLabel(after)}` });
         panels.push({ img: await withOverlay(a, result.imageUrl, result.grid, aoi.geometry), caption: t('Result over the after image') });
         setBusy(t('Composing summary…'));
-        const blob = await summarySheet(`ORBITAL VISION — ${title}`, panels, legend.filter((l) => l.color !== 'rgba(0,0,0,0)'), [
+        const blob = await summarySheet(`RIGEL — ${title}`, panels, legend.filter((l) => l.color !== 'rgba(0,0,0,0)'), [
           `AOI: ${aoi.name} · ${areaKm2(aoi.geometry).toFixed(2)} km²`,
           ...summaryLines,
           t('Source: Copernicus Sentinel / USGS Landsat via Microsoft Planetary Computer. Derived from satellite data — not confirmation of events on the ground.'),

@@ -142,7 +142,7 @@ export default function CoordImport({
   const downloadTemplate = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + TEMPLATE_CSV], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'orbital-vision-coordinates-template.csv';
+    a.download = 'rigel-coordinates-template.csv';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };

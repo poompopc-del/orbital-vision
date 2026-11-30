@@ -1611,7 +1611,7 @@ function WatchList({ selId, onSelect, onRun, busy }: { selId: string | null; onS
   const fileRef = useRef<HTMLInputElement>(null);
   const exportGeoJson = () => {
     const list = shown.length ? shown : aois;
-    downloadJson(`orbital-vision-watch-${new Date().toISOString().slice(0, 10)}.geojson`, {
+    downloadJson(`rigel-watch-${new Date().toISOString().slice(0, 10)}.geojson`, {
       type: 'FeatureCollection',
       ov: 'watch-areas-v1',
       features: list.map((a) => {
@@ -1623,12 +1623,12 @@ function WatchList({ selId, onSelect, onRun, busy }: { selId: string | null; onS
   const exportKml = () => {
     const list = shown.length ? shown : aois;
     const esc = (x: string) => x.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!);
-    const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Orbital Vision watch areas</name>${list
+    const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>RIGEL watch areas</name>${list
       .map((a) => `<Placemark><name>${esc(a.name)}</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${a.geometry.coordinates[0].map(([x, y]) => `${x},${y},0`).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`)
       .join('')}</Document></kml>`;
     const el = document.createElement('a');
     el.href = URL.createObjectURL(new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' }));
-    el.download = `orbital-vision-watch-${new Date().toISOString().slice(0, 10)}.kml`;
+    el.download = `rigel-watch-${new Date().toISOString().slice(0, 10)}.kml`;
     el.click();
   };
   const importFile = async (f: File) => {
