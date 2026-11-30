@@ -122,8 +122,8 @@ export default function Layout() {
             <span className="text-[17px] font-extrabold tracking-[0.32em] text-white">
               <span className="bg-gradient-to-r from-cyan-300 to-cyan-500 bg-clip-text text-transparent">RIGEL</span>
             </span>
-            <span className="hidden h-4 w-px bg-white/10 lg:inline-block" />
-            <span className="hidden text-[11px] font-medium tracking-[0.08em] text-muted lg:inline">
+            <span className="hidden h-4 w-px bg-white/10 xl:inline-block" />
+            <span className="hidden whitespace-nowrap text-[11px] font-medium tracking-[0.08em] text-muted xl:inline">
               Reconnaissance Imagery Ground-change Evaluation Layer
             </span>
           </div>
