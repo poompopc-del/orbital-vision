@@ -198,7 +198,7 @@ export default function Orders() {
 
           <div className="mt-3 flex flex-wrap gap-1.5">
             <Button onClick={() => downloadJson(`request-${cur.id.slice(0, 8)}.json`, cur)}>{t('Export JSON')}</Button>
-            <Button onClick={() => update(cur, 'cancelled', 'platform', 'Cancelled in ORBITAL VISION')} disabled={cur.status === 'cancelled'}>{t('Cancel')}</Button>
+            <Button onClick={() => update(cur, 'cancelled', 'platform', 'Cancelled in RIGEL')} disabled={cur.status === 'cancelled'}>{t('Cancel')}</Button>
             <Button
               variant="danger"
               onClick={async () => {

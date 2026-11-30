@@ -24,7 +24,7 @@ export interface DEvent {
   bbox?: [number, number, number, number];
   time: string; // when it happened / was measured (ISO, UTC)
   reported?: string; // when the source published it
-  fetchedAt: string; // when ORBITAL VISION read it
+  fetchedAt: string; // when RIGEL read it
   status: EvStatus;
   severity: 0 | 1 | 2 | 3;
   severityText: string;

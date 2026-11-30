@@ -96,8 +96,8 @@ export async function buildReportHtml(inp: ReportInput): Promise<string> {
     `Satellite change analysis of ${items.length} areas of interest (AOIs): ${counts.significant} with significant change, ${counts.minor} minor, ${counts.none} with no detected change, ${counts.insufficient} with insufficient imagery.`,
   )}</p>
   <div class="disc">${L(
-    'ข้อมูลภาพและการประเมินในรายงานนี้ใช้เพื่อประกอบการวางแผนเท่านั้น วิเคราะห์จากภาพดาวเทียมแบบเปิด (Copernicus Sentinel) โดยระบบ ORBITAL VISION และยังไม่ผ่านการตรวจสอบโดยผู้เชี่ยวชาญหรือภาคพื้นดิน หน่วยงานผู้ขอรับผิดชอบการเผยแพร่ต่อ',
-    'The imagery and assessment in this product are for planning support only. They were produced automatically by ORBITAL VISION from open satellite imagery (Copernicus Sentinel) and have not been vetted by an analyst or on the ground. The requesting organisation is responsible for further release.',
+    'ข้อมูลภาพและการประเมินในรายงานนี้ใช้เพื่อประกอบการวางแผนเท่านั้น วิเคราะห์จากภาพดาวเทียมแบบเปิด (Copernicus Sentinel) โดยระบบ RIGEL และยังไม่ผ่านการตรวจสอบโดยผู้เชี่ยวชาญหรือภาคพื้นดิน หน่วยงานผู้ขอรับผิดชอบการเผยแพร่ต่อ',
+    'The imagery and assessment in this product are for planning support only. They were produced automatically by RIGEL from open satellite imagery (Copernicus Sentinel) and have not been vetted by an analyst or on the ground. The requesting organisation is responsible for further release.',
   )}</div>
   ${footer(1)}</section>`);
 

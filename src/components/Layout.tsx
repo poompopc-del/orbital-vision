@@ -119,8 +119,12 @@ export default function Layout() {
         <header className="relative flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] bg-ink-950/70 px-5 backdrop-blur-md">
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent" />
           <div className="flex items-center gap-3">
-            <span className="text-[15px] font-bold tracking-[0.18em] text-white">
-              ORBITAL <span className="bg-gradient-to-r from-cyan-300 to-cyan-500 bg-clip-text text-transparent">VISION</span>
+            <span className="text-[17px] font-extrabold tracking-[0.32em] text-white">
+              <span className="bg-gradient-to-r from-cyan-300 to-cyan-500 bg-clip-text text-transparent">RIGEL</span>
+            </span>
+            <span className="hidden h-4 w-px bg-white/10 lg:inline-block" />
+            <span className="hidden text-[11px] font-medium tracking-[0.08em] text-muted lg:inline">
+              Reconnaissance Imagery Ground-change Evaluation Layer
             </span>
           </div>
           <div className="flex items-center gap-3">
