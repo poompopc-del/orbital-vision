@@ -1476,7 +1476,7 @@ export function MonitorWatch() {
               <span className="hidden px-1 text-[10px] text-muted md:inline">{swipe.A.collectionLabel}</span>
               <button className="px-2 text-cyan-300 hover:underline" onClick={() => { setAiOpen(false); setSwipe(null); }}>{L('ปิด', 'Close')}</button>
             </div>
-            {aiOpen && <GammaAi viewer={viewer} date={swipe.B.datetime.slice(0, 10)} L={L} onClose={() => setAiOpen(false)} />}
+            {aiOpen && <GammaAi viewer={viewer} aDate={swipe.A.datetime.slice(0, 10)} bDate={swipe.B.datetime.slice(0, 10)} L={L} onClose={() => setAiOpen(false)} />}
           </>
         )}
         {edit && (

@@ -5,6 +5,8 @@
 //   GET  /api/gamma?action=balance
 //   GET  /api/gamma?action=status&job=<job_id>
 //   POST /api/gamma  { bbox:[minLon,minLat,maxLon,maxLat], date:'YYYY-MM-DD', dateRange?:number }
+//   GET  /api/gamma?action=item&pid=<pid>              STAC item (bbox, assets)
+//   GET  /api/gamma?action=asset&pid=<pid>&a=tci       GeoTIFF bytes, HTTP Range passed through (for geotiff.js)
 const BASE = 'https://api.gamma.earth';
 const MAX_KM2 = 30; // keep each request small (the API allows ~150 km²)
 
@@ -16,7 +18,6 @@ function km2(b) {
 
 export default async function handler(req, res) {
   const key = process.env.GAMMA_API_KEY;
-  res.setHeader('Cache-Control', 'no-store');
   if (!key) return res.status(503).json({ error: 'not_configured' });
   const action = (req.query && req.query.action) || (req.method === 'POST' ? 'submit' : 'balance');
   const ctrl = new AbortController();
@@ -24,11 +25,42 @@ export default async function handler(req, res) {
   try {
     let r;
     if (action === 'balance') {
-      r = await fetch(`${BASE}/jobs/${key}?limit=5`, { signal: ctrl.signal });
+      res.setHeader('Cache-Control', 'no-store');
+      r = await fetch(`${BASE}/jobs/${key}?limit=30`, { signal: ctrl.signal });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) return res.status(r.status).json({ error: j.detail || j.error || `HTTP ${r.status}` });
-      return res.status(200).json({ credits: j.credits || null });
+      const jobs = (j.jobs || []).map((x) => ({ job_id: x.job_id, pid: x.pid, credits_status: x.credits_status, reserved_at: x.reserved_at }));
+      return res.status(200).json({ credits: j.credits || null, jobs });
     }
+    if (action === 'item' || action === 'asset') {
+      const pid = String(req.query.pid || '');
+      if (!/^[A-Za-z0-9_-]{6,80}$/.test(pid)) return res.status(400).json({ error: 'bad pid' });
+      if (action === 'item') {
+        r = await fetch(`${BASE}/stac/items/${pid}`, { headers: { 'X-API-Key': key }, signal: ctrl.signal });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json({ error: j.detail || `HTTP ${r.status}` });
+        return res.status(200).json({ id: j.id, bbox: j.bbox, datetime: j.properties && j.properties.datetime, model: j.properties && j.properties['s2dr3:model'], assets: Object.keys(j.assets || {}) });
+      }
+      const a = String(req.query.a || 'tci');
+      if (!['tci', 'tci_10m', 'irp', 'ndvi'].includes(a)) return res.status(400).json({ error: 'bad asset' });
+      const range = req.headers.range;
+      if (!range) return res.status(400).json({ error: 'Range header required' });
+      const first = await fetch(`${BASE}/stac/assets/${pid}/${a}`, { headers: { 'X-API-Key': key, Range: range }, redirect: 'manual', signal: ctrl.signal });
+      r = first;
+      if (first.status >= 300 && first.status < 400) {
+        const loc = first.headers.get('location');
+        if (!loc) return res.status(502).json({ error: 'redirect without location' });
+        r = await fetch(new URL(loc, BASE).toString(), { headers: { Range: range }, signal: ctrl.signal });
+      }
+      if (!r.ok) return res.status(r.status).json({ error: `asset HTTP ${r.status}` });
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length > 4 * 1024 * 1024) return res.status(413).json({ error: 'range too large' });
+      for (const h of ['content-range', 'content-type']) { const v = r.headers.get(h); if (v) res.setHeader(h, v); }
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Cache-Control', 'private, max-age=86400');
+      return res.status(r.status).send(buf);
+    }
+    res.setHeader('Cache-Control', 'no-store');
     if (action === 'status') {
       const id = String(req.query.job || '');
       if (!/^[A-Za-z0-9_-]{4,80}$/.test(id)) return res.status(400).json({ error: 'bad job id' });
