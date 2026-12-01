@@ -31,13 +31,32 @@ const mercToDeg = (x: number, y: number): [number, number] => [(x / R) * (180 / 
 
 /** Read the super-resolved true-colour GeoTIFF (via our Range proxy) into a data URL + its extent. */
 async function loadTci(pid: string): Promise<{ url: string; rect: Bbox }> {
+  // The result is an uncompressed GeoTIFF (~30 MB for 3 × 3 km): fetch it in parallel 3.5 MB ranges
+  // through our proxy (each response must stay under the 4.5 MB serverless limit), then decode.
+  const u = `/api/gamma?action=asset&pid=${encodeURIComponent(pid)}&a=tci`;
+  const head = await fetch(u, { headers: { Range: 'bytes=0-0' } });
+  if (head.status !== 206) throw new Error(`asset HTTP ${head.status}`);
+  const total = Number((head.headers.get('content-range') || '').split('/')[1]);
+  if (!total) throw new Error('no content length');
+  const CH = 3.5 * 1024 * 1024;
+  const parts: [number, number][] = [];
+  for (let s = 0; s < total; s += CH) parts.push([s, Math.min(total, s + CH) - 1]);
+  const buf = new Uint8Array(total);
+  let next = 0;
+  const worker = async () => {
+    while (next < parts.length) {
+      const [a, b] = parts[next++];
+      const r = await fetch(u, { headers: { Range: `bytes=${a}-${b}` } });
+      if (r.status !== 206) throw new Error(`asset HTTP ${r.status}`);
+      buf.set(new Uint8Array(await r.arrayBuffer()), a);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
   const GeoTIFF: any = await import(/* @vite-ignore */ GEOTIFF_URL);
-  const tiff = await GeoTIFF.fromUrl(`/api/gamma?action=asset&pid=${encodeURIComponent(pid)}&a=tci`, { allowFullFile: false, blockSize: 262144 });
+  const tiff = await GeoTIFF.fromArrayBuffer(buf.buffer);
   const main = await tiff.getImage(0);
   const [x0, y0, x1, y1] = main.getBoundingBox();
-  const n = await tiff.getImageCount();
-  let img = main;
-  for (let i = 0; i < n; i++) { const im = await tiff.getImage(i); if (im.getWidth() <= 3200) { img = im; break; } }
+  const img = main;
   const w = img.getWidth(), h = img.getHeight(), spp = img.getSamplesPerPixel();
   const data: Uint8Array = await img.readRasters({ interleave: true });
   const rgba = new Uint8ClampedArray(w * h * 4);
@@ -135,7 +154,7 @@ export default function GammaAi({ viewer, aDate, bDate, L, onClose }: { viewer: 
 
   const km2 = box ? areaKm2(box) : 0;
   const per = Math.max(1, Math.ceil(km2));
-  const stateText = (j?: Job) => !j ? '—' : j.state === 'shown' ? L('แสดงบนแผนที่แล้ว', 'on the map') : j.state === 'loading' ? L('กำลังโหลดภาพ…', 'loading…') : j.state === 'error' ? `${L('โหลดไม่ได้', 'load failed')}: ${j.err}` : j.state === 'failed' ? L('ประมวลผลไม่สำเร็จ (คืนเครดิต)', 'failed (credits returned)') : `${L('กำลังประมวลผล', 'processing')} (${j.state})`;
+  const stateText = (j?: Job) => !j ? '—' : j.state === 'shown' ? L('แสดงบนแผนที่แล้ว', 'on the map') : j.state === 'loading' ? L('กำลังโหลดภาพ (~30 MB, ราว 20 วินาที)…', 'loading (~30 MB, ~20 s)…') : j.state === 'error' ? `${L('โหลดไม่ได้', 'load failed')}: ${j.err}` : j.state === 'failed' ? L('ประมวลผลไม่สำเร็จ (คืนเครดิต)', 'failed (credits returned)') : `${L('กำลังประมวลผล', 'processing')} (${j.state})`;
 
   return (
     <div className="absolute bottom-16 left-1/2 z-30 max-h-[70%] w-[400px] -translate-x-1/2 overflow-y-auto rounded-xl border border-warn/40 bg-ink-950/95 p-3.5 text-[12px] text-slate-200 shadow-panel backdrop-blur">
