@@ -23,6 +23,7 @@ import ComparePanel, { QcPanel } from '../components/monitor/ComparePanel';
 import ResultQuality from '../components/monitor/ResultQuality';
 import ExtentBar from '../components/monitor/ExtentBar';
 import CoordImport from '../components/monitor/CoordImport';
+import GammaAi from '../components/monitor/GammaAi';
 import OsmTools from '../components/monitor/OsmTools';
 import { useLineStyle } from '../lib/lineStyle';
 import { ADMIN_STYLE, ADMIN_SWATCHES, labelFont, loadAdmin, loadProvinceIndex, useAdminLayers, type AdminCollection, type AdminLayerPrefs, type AdminLevel, type LabelSize, type ProvinceIndex } from '../lib/adminLayer';
@@ -407,6 +408,7 @@ export function MonitorWatch() {
   const [borderLinesState, setBorderLines] = useState<[number, number][][]>([]);
   const [extentLines, setExtentLines] = useState<[number, number][][]>([]);
   const [swipe, setSwipe] = useState<{ A: ImageryItem; B: ImageryItem } | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
   const [split, setSplit] = useState(0.5);
   // clean view: hide everything drawn over the imagery (fills, numbers, lines, change overlay, legend)
   const [clean, setClean] = useState(false);
@@ -1470,9 +1472,11 @@ export function MonitorWatch() {
               <Button variant={show === 'A' && !blink ? 'active' : 'ghost'} onClick={() => { setBlink(false); setShow('A'); }}>A {L('ก่อน', 'before')}</Button>
               <Button variant={show === 'B' && !blink ? 'active' : 'ghost'} onClick={() => { setBlink(false); setShow('B'); }}>B {L('หลัง', 'after')}</Button>
               <Button variant={blink ? 'active' : 'ghost'} onClick={() => { setBlink(!blink); if (!blink) setShow('A'); else setShow('split'); }} title={L('สลับภาพ A/B อัตโนมัติ — สิ่งที่เปลี่ยนจะ “กะพริบ” ให้เห็นชัด', 'Alternate A/B automatically — changes flicker so they stand out')}>⟳ {L('กะพริบ', 'Blink')}</Button>
+              <Button variant={aiOpen ? 'active' : 'ghost'} onClick={() => setAiOpen(!aiOpen)} title={L('ภาพขยายความละเอียดด้วย AI จาก Gamma Earth — ใช้ดูประกอบเท่านั้น', 'AI super-resolution from Gamma Earth — view only')}>✨ {L('AI 1 ม.', 'AI 1 m')}</Button>
               <span className="hidden px-1 text-[10px] text-muted md:inline">{swipe.A.collectionLabel}</span>
-              <button className="px-2 text-cyan-300 hover:underline" onClick={() => setSwipe(null)}>{L('ปิด', 'Close')}</button>
+              <button className="px-2 text-cyan-300 hover:underline" onClick={() => { setAiOpen(false); setSwipe(null); }}>{L('ปิด', 'Close')}</button>
             </div>
+            {aiOpen && <GammaAi viewer={viewer} date={swipe.B.datetime.slice(0, 10)} L={L} onClose={() => setAiOpen(false)} />}
           </>
         )}
         {edit && (
