@@ -11,6 +11,8 @@ export const TH_UX: Record<string, string> = {
   'Urban growth (NDBI)': 'การขยายตัวของเมือง (NDBI)',
   'Latest image / download': 'ภาพล่าสุด / ดาวน์โหลด',
   'Find & analyse images': 'ค้นหาและวิเคราะห์ภาพ',
+  'Download images': 'ดาวน์โหลดภาพ',
+  'Pick an area, dates and a picture style, then download one image or many as a ZIP': 'เลือกพื้นที่ วันที่ และรูปแบบภาพ แล้วดาวน์โหลดภาพเดียวหรือหลายภาพเป็น ZIP',
   'Area → images on a timeline → what to do with them': 'เลือกพื้นที่ → เลือกภาพบนไทม์ไลน์ → เลือกการวิเคราะห์',
   'Advanced analysis map': 'แผนที่วิเคราะห์ขั้นสูง',
   'Layers, terrain, dams and every GIS tool on one map': 'ชั้นข้อมูล ภูมิประเทศ เขื่อน และเครื่องมือ GIS ครบในแผนที่เดียว',

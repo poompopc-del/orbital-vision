@@ -49,9 +49,9 @@ async function tileBitmap(url: string, signal?: AbortSignal): Promise<ImageBitma
 export async function renderScene(
   item: ImageryItem,
   poly: GeoJSON.Polygon,
-  opts: { maxPx?: number; template?: string; signal?: AbortSignal; onProgress?: (d: number, n: number) => void } = {},
+  opts: { maxPx?: number; maxTiles?: number; template?: string; signal?: AbortSignal; onProgress?: (d: number, n: number) => void } = {},
 ): Promise<GeoCanvas> {
-  const grid = gridFor(poly, opts.maxPx ?? 2048, 100);
+  const grid = gridFor(poly, opts.maxPx ?? 2048, opts.maxTiles ?? 100);
   const tpl = opts.template ?? displayTemplate(item);
   const merc = document.createElement('canvas');
   merc.width = grid.width;
