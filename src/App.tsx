@@ -16,6 +16,7 @@ import ImagingView from './pages/ImagingView';
 import PassTracker from './pages/PassTracker';
 import GisWorkspace from './pages/GisWorkspace';
 import ImageryFlow from './pages/ImageryFlow';
+import ImageryDownload from './pages/ImageryDownload';
 import { MonitorReport, MonitorWatch } from './pages/Monitor';
 import { DisasterMap, DisasterReport, DisasterSources } from './pages/Disaster';
 import { NewsFloodMap, NewsFloodReport } from './pages/NewsFlood';
@@ -95,6 +96,7 @@ export default function App() {
             <Section
               tabs={[
                 { id: 'flow', label: 'Find & analyse images', hint: 'Area → images on a timeline → what to do with them', el: <ImageryFlow /> },
+                { id: 'download', label: 'Download images', hint: 'Pick an area, dates and a picture style, then download one image or many as a ZIP', el: <ImageryDownload /> },
                 { id: 'watch', label: 'Area watchlist', hint: 'Border, forest and disaster areas checked against new imagery', el: <MonitorWatch /> },
                 { id: 'report', label: 'Monitoring report', hint: 'OPP-style report from the latest results', el: <MonitorReport /> },
                 { id: 'advanced', label: 'Advanced analysis map', hint: 'Layers, terrain, dams and every GIS tool on one map', el: <GisWorkspace /> },
