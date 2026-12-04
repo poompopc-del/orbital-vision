@@ -15,7 +15,7 @@ import { pcProvider } from '../components/gis/sceneLayer';
 import {
   COMPOSITES, DEFAULT_STRETCH, INDICES, PC_DATA, compositeAvailability, compositeTileUrl, indexExpression, indexTileUrl, sarDbExpression, type SensorKind,
 } from '../lib/spectral';
-import { bboxOf, bboxPolygonOf, encodeGeoTiff, ORIGINAL_ASSETS, renderScene, safeName, saveBlob, signedAssetUrl } from '../lib/export';
+import { bboxOf, bboxPolygonOf, encodeGeoTiff, renderScene, safeName, saveBlob, signedAssetUrl } from '../lib/export';
 import { makeZip } from '../lib/zipWrite';
 import { logAudit } from '../lib/repo';
 
@@ -115,8 +115,17 @@ const RAW: Record<string, { key: string; th: string; en: string; def?: boolean }
   ],
 };
 
-type Fmt = 'jpg' | 'png' | 'tif' | 'raw';
-const MAX_RAW_PX = 2500;
+type Fmt = 'orig' | 'jpg' | 'png' | 'tif';
+/** larger native crops are refused by the data API; above this the whole-scene files are the way */
+const MAX_ORIG_PX = 6000;
+
+/** EPSG code of the scene's own projection (UTM zone for Sentinel-2 / Landsat), if the catalogue has it. */
+function sceneEpsg(it: ImageryItem): number | null {
+  const p = it.raw?.properties ?? {};
+  if (typeof p['proj:epsg'] === 'number') return p['proj:epsg'];
+  const m = /EPSG:(\d+)/i.exec(String(p['proj:code'] ?? ''));
+  return m ? +m[1] : null;
+}
 
 /** Bounding-box render (one request) of a tile template — used for the AOI-cropped previews. */
 function bboxUrl(tpl: string, b: { west: number; south: number; east: number; north: number }, w: number, h: number) {
@@ -170,11 +179,11 @@ export default function ImageryDownload() {
   const [sel, setSel] = useState<string[]>([]);
   const [preview, setPreview] = useState<string | null>(null);
   const [styleId, setStyleId] = useState('true');
-  const [fmt, setFmt] = useState<Fmt>('jpg');
+  const [fmt, setFmt] = useState<Fmt>('orig');
   const [whole, setWhole] = useState(false);
   const [quality, setQuality] = useState<1024 | 2048 | 4096>(2048);
   const [rawBands, setRawBands] = useState<string[]>([]);
-  const [rawRes, setRawRes] = useState<1 | 2 | 4>(1);
+  const [origTci, setOrigTci] = useState(true);
   const [dl, setDl] = useState('');
   const [dlErr, setDlErr] = useState('');
   const [done, setDone] = useState('');
@@ -260,33 +269,27 @@ export default function ImageryDownload() {
 
   const toggleSel = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
-  // ---- size estimate for raw bands
-  const rawPx = useMemo(() => {
-    if (!ab || !gk) return null;
-    const b = whole ? null : gk;
-    const km = b ?? { w: 110, h: 110 };
-    let res = satDef.res * rawRes;
-    let W = Math.round((km.w * 1000) / res), H = Math.round((km.h * 1000) / res);
-    let capped = false;
-    if (Math.max(W, H) > MAX_RAW_PX) {
-      const f = Math.max(W, H) / MAX_RAW_PX;
-      W = Math.round(W / f); H = Math.round(H / f); res = res * f; capped = true;
-    }
-    return { W, H, res, capped, mb: (W * H * rawBands.length * (kind === 's1' ? 4 : 2)) / 1e6 };
-  }, [ab, gk, whole, rawRes, rawBands, satDef, kind]);
+  const tci = origTci && kind === 's2';
+  // ---- size of a native-resolution crop
+  const origPx = useMemo(() => {
+    if (!gk) return null;
+    const W = Math.round((gk.w * 1000) / satDef.res), H = Math.round((gk.h * 1000) / satDef.res);
+    const nb = tci ? 3 : rawBands.length;
+    return { W, H, tooBig: Math.max(W, H) > MAX_ORIG_PX, mb: (W * H * nb * (tci ? 1 : kind === 's1' ? 4 : 2)) / 1e6 };
+  }, [gk, satDef, tci, rawBands, kind]);
 
-  const fileBase = (it: ImageryItem) => `RIGEL_${it.datetime.slice(0, 10)}_${safeName(satDef.en)}_${fmt === 'raw' ? 'bands' : style.id}_${safeName(whole ? 'fullscene' : aoi?.name ?? 'area')}`;
+  const fileBase = (it: ImageryItem) => `RIGEL_${it.datetime.slice(0, 10)}_${safeName(satDef.en)}_${fmt === 'orig' ? 'original' : style.id}_${safeName(whole ? 'fullscene' : aoi?.name ?? 'area')}`;
 
   async function makeOne(it: ImageryItem, signal: AbortSignal, tag: string): Promise<{ name: string; data: Blob }> {
-    if (fmt === 'raw') {
-      const b = whole ? bboxOf(bboxPolygonOf(it)) : ab!;
-      const px = rawPx!;
-      const W = whole ? Math.min(MAX_RAW_PX, px.W) : px.W, H = whole ? Math.min(MAX_RAW_PX, px.H) : px.H;
-      const url = `${PC_DATA}/item/bbox/${b.west},${b.south},${b.east},${b.north}/${W}x${H}.tif?collection=${encodeURIComponent(it.collection)}&item=${encodeURIComponent(it.id)}&${rawBands.map((k) => `assets=${k}`).join('&')}`;
-      setDl(`${tag} ${L('กำลังดึงข้อมูลแบนด์…', 'fetching bands…')}`);
+    if (fmt === 'orig') {
+      // native-resolution crop in the scene's own projection: the original pixels, not resampled to a web map
+      const epsg = sceneEpsg(it);
+      const assets = tci ? 'assets=visual&asset_bidx=visual%7C1%2C2%2C3' : rawBands.map((k) => `assets=${k}`).join('&');
+      const url = `${PC_DATA}/item/bbox/${ab!.west},${ab!.south},${ab!.east},${ab!.north}.tif?collection=${encodeURIComponent(it.collection)}&item=${encodeURIComponent(it.id)}&${assets}${epsg ? `&dst_crs=epsg:${epsg}` : ''}&return_mask=false`;
+      setDl(`${tag} ${L('กำลังดึงไฟล์ต้นฉบับ…', 'fetching original data…')}`);
       const r = await fetch(url, { signal });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return { name: `${fileBase(it)}_${rawBands.join('-')}.tif`, data: await r.blob() };
+      return { name: `${fileBase(it)}_${tci ? 'TCI' : rawBands.join('-')}${epsg ? `_EPSG${epsg}` : ''}.tif`, data: await r.blob() };
     }
     const poly = whole || !aoi ? bboxPolygonOf(it) : aoi.geometry;
     const g = await renderScene(it, poly, {
@@ -352,8 +355,10 @@ export default function ImageryDownload() {
     'RIGEL — ภาพถ่ายดาวเทียม / satellite images',
     `พื้นที่ / area: ${whole ? 'ทั้งภาพ (full scene)' : aoi?.name ?? '-'}`,
     `ดาวเทียม / satellite: ${satDef.en} (${sat})`,
-    fmt === 'raw'
-      ? `ข้อมูลดิบรายแบนด์ / raw bands: ${rawBands.join(', ')} · GeoTIFF EPSG:4326${kind === 's2' ? ' · Sentinel-2: reflectance = (DN − 1000) / 10000 สำหรับภาพตั้งแต่ 25 ม.ค. 2022' : kind === 's1' ? ' · Sentinel-1 RTC: ค่า γ⁰ เชิงเส้น (dB = 10·log10)' : ' · Landsat C2 L2: reflectance = DN × 0.0000275 − 0.2'}`
+    fmt === 'orig'
+      ? tci
+        ? 'ไฟล์ต้นฉบับ ภาพสีจริง (TCI) 8 บิต ความละเอียด 10 ม. พิกัด UTM ตามภาพต้นฉบับ / original true-colour (TCI), 10 m, native UTM'
+        : `ไฟล์ต้นฉบับรายแบนด์ / original bands: ${rawBands.join(', ')} · ความละเอียดเดิม · พิกัด UTM ตามภาพต้นฉบับ${kind === 's2' ? ' · Sentinel-2: reflectance = (DN − 1000) / 10000 สำหรับภาพตั้งแต่ 25 ม.ค. 2022' : kind === 's1' ? ' · Sentinel-1 RTC: ค่า γ⁰ เชิงเส้น (dB = 10·log10)' : ' · Landsat C2 L2: reflectance = DN × 0.0000275 − 0.2'}`
       : `รูปแบบภาพ / style: ${style.th} (${style.en}) · ${fmt.toUpperCase()}${fmt === 'tif' ? ' (GeoTIFF EPSG:4326)' : ''}`,
     '',
     ...items.map((it) => `${it.datetime.slice(0, 10)} · ${it.platform} · ${it.cloudCover != null ? `เมฆ ${it.cloudCover.toFixed(0)}% · ` : ''}${it.id}`),
@@ -362,9 +367,16 @@ export default function ImageryDownload() {
   ].join('\r\n');
 
   const openOriginal = async (it: ImageryItem, key: string) => {
+    // open the tab inside the click (before any await) so it is not blocked as a pop-up
+    const w = window.open('', '_blank');
     try {
-      window.open(await signedAssetUrl(it.assets[key].href), '_blank', 'noopener');
+      const url = await signedAssetUrl(it.assets[key].href);
+      if (w) {
+        w.opener = null;
+        w.location.href = url;
+      } else window.location.href = url;
     } catch (e: any) {
+      w?.close();
       setDlErr(e.message);
     }
   };
@@ -491,12 +503,15 @@ export default function ImageryDownload() {
             <div className="space-y-2.5 text-xs">
               <div>
                 <div className="mb-1 text-muted">{L('ชนิดไฟล์', 'File type')}</div>
-                <div className="grid grid-cols-2 gap-1.5">
+                <button type="button" onClick={() => setFmt('orig')} className={cx('mb-1.5 w-full rounded border px-2 py-1.5 text-left', fmt === 'orig' ? 'border-cyan-400 bg-cyan-400/10' : 'border-line hover:border-slate-500')}>
+                  <div className="font-semibold text-white">{L('ไฟล์ต้นฉบับ .tif', 'Original .tif')} <span className="ml-1 rounded bg-amber-400/20 px-1.5 text-[10px] text-amber-300">{L('แนะนำสำหรับ QGIS', 'best for QGIS')}</span></div>
+                  <div className="text-[10px] leading-tight text-muted">{L(`ข้อมูลจากดาวเทียมโดยตรง ความละเอียดเต็ม ${satDef.res} ม. พิกัด UTM เหมือนต้นฉบับ ไม่ผ่านการย่อ/ขยาย`, `Straight from the satellite archive — full ${satDef.res} m resolution, native UTM grid, no resampling`)}</div>
+                </button>
+                <div className="grid grid-cols-3 gap-1.5">
                   {([
-                    ['jpg', 'JPG', L('ภาพสำหรับดู ใส่สไลด์/รายงาน ไฟล์เล็ก', 'Picture for slides / reports, small file')],
-                    ['png', 'PNG', L('ภาพคมชัด ไม่เสียคุณภาพ', 'Lossless picture')],
-                    ['tif', L('GeoTIFF ภาพสี', 'GeoTIFF picture'), L('ภาพมีพิกัด เปิดได้ทั้งโปรแกรมดูรูป, QGIS, Google Earth', 'Georeferenced picture — opens in photo viewers, QGIS, Google Earth')],
-                    ['raw', L('ข้อมูลดิบ (QGIS)', 'Raw bands (QGIS)'), L('ค่าแบนด์จริงสำหรับวิเคราะห์ เปิดในโปรแกรมดูรูปจะเห็นเป็นสีดำ', 'Real band values; looks black in photo viewers')],
+                    ['jpg', 'JPG', L('ใส่สไลด์/รายงาน', 'Slides / reports')],
+                    ['png', 'PNG', L('ไม่เสียคุณภาพ', 'Lossless')],
+                    ['tif', L('GeoTIFF ภาพสี', 'GeoTIFF picture'), L('ภาพตามรูปแบบในข้อ 4 มีพิกัด', 'Style from step 4, georeferenced')],
                   ] as [Fmt, string, string][]).map(([f, t1, t2]) => (
                     <button key={f} type="button" onClick={() => setFmt(f)} className={cx('rounded border px-2 py-1.5 text-left', fmt === f ? 'border-cyan-400 bg-cyan-400/10' : 'border-line hover:border-slate-500')}>
                       <div className="font-semibold text-white">{t1}</div>
@@ -510,53 +525,72 @@ export default function ImageryDownload() {
                 <Chip on={!whole} onClick={() => setWhole(false)}>{L('เฉพาะกรอบพื้นที่', 'My box only')}</Chip>
                 <Chip on={whole} onClick={() => setWhole(true)}>{L('ทั้งภาพ (~100 กม.)', 'Whole scene (~100 km)')}</Chip>
               </div>
-              {fmt !== 'raw' ? (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-muted">{L('ขนาดภาพ', 'Image size')}</span>
-                  {([[1024, L('เล็ก', 'Small')], [2048, L('กลาง', 'Medium')], [4096, L('ใหญ่สุด', 'Largest')]] as [1024 | 2048 | 4096, string][]).map(([q, lab]) => (
-                    <Chip key={q} on={quality === q} onClick={() => setQuality(q)} disabled={whole && q === 4096}>{lab} · {q}px</Chip>
-                  ))}
-                </div>
-              ) : (
+              {fmt === 'orig' ? (
                 <>
-                  <Notice tone="warn">{L('ไฟล์ข้อมูลดิบเก็บค่าตัวเลขจริงของแต่ละแบนด์ ต้องเปิดใน QGIS / ArcGIS แล้วปรับการแสดงผล (Stretch) ถ้าเปิดด้วยโปรแกรมดูรูปทั่วไปจะเห็นเป็นภาพสีดำ — ถ้าต้องการภาพไว้ดู ให้เลือก JPG, PNG หรือ GeoTIFF ภาพสี', 'Raw files hold the real band numbers: open them in QGIS / ArcGIS and apply a stretch. Photo viewers show them as black — for a picture, choose JPG, PNG or GeoTIFF picture.')}</Notice>
-                  <div>
-                    <div className="mb-1 text-muted">{L('แบนด์ที่ต้องการ', 'Bands')}</div>
+                  {kind === 's2' && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-muted">{L('เนื้อหา', 'Content')}</span>
+                      <Chip on={origTci} onClick={() => setOrigTci(true)}>{L('ภาพสีจริงต้นฉบับ (TCI)', 'True colour (TCI)')}</Chip>
+                      <Chip on={!origTci} onClick={() => setOrigTci(false)}>{L('เลือกแบนด์เอง', 'Choose bands')}</Chip>
+                    </div>
+                  )}
+                  {!tci && (
                     <div className="flex flex-wrap gap-1.5">
                       {RAW[kind].map((b) => (
                         <Chip key={b.key} on={rawBands.includes(b.key)} onClick={() => setRawBands((x) => (x.includes(b.key) ? x.filter((y) => y !== b.key) : [...x, b.key]))}>{th ? b.th : b.en}</Chip>
                       ))}
                     </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-muted">{L('ความละเอียด', 'Resolution')}</span>
-                    {([1, 2, 4] as const).map((m) => <Chip key={m} on={rawRes === m} onClick={() => setRawRes(m)}>{satDef.res * m} {L('ม.', 'm')}</Chip>)}
-                  </div>
-                  {rawPx && (
-                    <p className={cx('text-[11px]', rawPx.capped ? 'text-warn' : 'text-muted')}>
-                      {rawPx.W} × {rawPx.H} px · ≈ {rawPx.mb.toFixed(0)} MB {L('ต่อภาพ', 'per image')}
-                      {rawPx.capped && ` · ${L(`พื้นที่ใหญ่ ปรับเป็น ${rawPx.res.toFixed(0)} ม. อัตโนมัติ`, `large area — set to ${rawPx.res.toFixed(0)} m automatically`)}`}
+                  )}
+                  <p className="text-[11px] leading-snug text-muted">
+                    {tci
+                      ? L('ภาพสีจริงที่ ESA ทำไว้ (8 บิต) เปิดได้ทั้ง QGIS และโปรแกรมดูรูปทั่วไป', 'The true-colour product made by ESA (8-bit) — opens in QGIS and ordinary photo viewers')
+                      : L('ค่าตัวเลขจริงของแต่ละแบนด์ ใน QGIS ให้ตั้ง Symbology เป็น Multiband color + Stretch (Min/Max) ถ้าเปิดด้วยโปรแกรมดูรูปจะเห็นเป็นสีดำ', 'Real band numbers — in QGIS use Multiband colour with a Min/Max stretch; photo viewers show them black')}
+                  </p>
+                  {!whole && origPx && (
+                    <p className={cx('text-[11px]', origPx.tooBig ? 'text-warn' : 'text-muted')}>
+                      {origPx.W} × {origPx.H} px · ≈ {Math.max(1, origPx.mb).toFixed(0)} MB {L('ต่อภาพ', 'per image')}
+                      {origPx.tooBig && ` · ${L('กรอบใหญ่เกินไปสำหรับการตัด ให้เลือก "ทั้งภาพ" เพื่อโหลดไฟล์ต้นฉบับทั้งไฟล์', 'box too large to crop — choose "Whole scene" to get the full original files')}`}
                     </p>
                   )}
                 </>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-muted">{L('ขนาดภาพ', 'Image size')}</span>
+                    {([[1024, L('เล็ก', 'Small')], [2048, L('กลาง', 'Medium')], [4096, L('ใหญ่สุด', 'Largest')]] as [1024 | 2048 | 4096, string][]).map(([q, lab]) => (
+                      <Chip key={q} on={quality === q} onClick={() => setQuality(q)} disabled={whole && q === 4096}>{lab} · {q}px</Chip>
+                    ))}
+                  </div>
+                </>
               )}
-              <Button variant="primary" className="w-full" onClick={download} disabled={!!dl || !sel.length || (fmt === 'raw' && !rawBands.length)}>
-                {dl ? <><Spinner /> {dl}</> : sel.length ? `⬇ ${L('ดาวน์โหลด', 'Download')} ${sel.length} ${L('ภาพ', sel.length > 1 ? 'images' : 'image')}${sel.length > 1 ? ' (ZIP)' : ''}` : L('ติ๊กเลือกภาพในข้อ 3 ก่อน', 'Tick images in step 3 first')}
-              </Button>
+              <p className="text-[10px] leading-snug text-muted">
+                {L(`ความคมสูงสุดเท่ากับความละเอียดของดาวเทียม (${satDef.en} = ${satDef.res} ม. ต่อ 1 พิกเซล) กรอบ 3 กม. จึงมีภาพราว ${Math.round(3000 / satDef.res)} พิกเซล ซูมเข้าใกล้จะเห็นเป็นช่องสี่เหลี่ยม ไม่ใช่ไฟล์เสีย`, `Sharpness is limited by the satellite (${satDef.en} = ${satDef.res} m per pixel): a 3 km box is about ${Math.round(3000 / satDef.res)} pixels, so close zooms look blocky — the file is not damaged`)}
+              </p>
+              {fmt === 'orig' && whole ? (
+                <div className="space-y-1.5 rounded border border-line p-2">
+                  <div className="text-[11px] text-slate-200">{L('ไฟล์ต้นฉบับทั้งภาพ ดาวน์โหลดตรงจากคลังข้อมูล (Microsoft Planetary Computer)', 'Full original files, downloaded straight from the archive (Microsoft Planetary Computer)')}</div>
+                  <p className="text-[10px] text-warn">{L('ไฟล์ใหญ่ ประมาณ 100–250 MB ต่อไฟล์ ครอบคลุมราว 110 × 110 กม. · ลิงก์ใช้ได้ราว 1 ชั่วโมง', 'Large files (about 100–250 MB each, ~110 × 110 km) · links last about an hour')}</p>
+                  {!sel.length && <p className="text-[11px] text-muted">{L('ติ๊กเลือกภาพในข้อ 3 ก่อน', 'Tick images in step 3 first')}</p>}
+                  {results.filter((r) => sel.includes(r.id)).map((it) => {
+                    const keys = tci ? ['visual'] : rawBands;
+                    return (
+                      <div key={it.id} className="flex flex-wrap items-center gap-1">
+                        <span className="w-24 shrink-0 text-[11px] font-semibold text-white">{niceDate(it.datetime, th)}</span>
+                        {keys.filter((k) => it.assets[k]?.href).map((k) => (
+                          <Button key={k} onClick={() => openOriginal(it, k)}>⬇ {k === 'visual' ? L('ภาพสีจริง TCI', 'TCI') : k}</Button>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <Button variant="primary" className="w-full" onClick={download} disabled={!!dl || !sel.length || (fmt === 'orig' && ((!tci && !rawBands.length) || !!origPx?.tooBig))}>
+                  {dl ? <><Spinner /> {dl}</> : sel.length ? `⬇ ${L('ดาวน์โหลด', 'Download')} ${sel.length} ${L('ภาพ', sel.length > 1 ? 'images' : 'image')}${sel.length > 1 ? ' (ZIP)' : ''}` : L('ติ๊กเลือกภาพในข้อ 3 ก่อน', 'Tick images in step 3 first')}
+                </Button>
+              )}
               {dl && <Button variant="danger" className="w-full" onClick={() => abort.current?.abort()}>{L('ยกเลิก', 'Cancel')}</Button>}
               {done && <Notice>{done}</Notice>}
               {dlErr && <Notice tone="bad">{dlErr}</Notice>}
-              {previewItem && (ORIGINAL_ASSETS[kind] ?? []).some((a) => previewItem.assets[a.key]?.href) && (
-                <details>
-                  <summary className="cursor-pointer text-[11px] text-cyan-300">{L('ไฟล์ต้นฉบับทั้งภาพ (สำหรับผู้เชี่ยวชาญ)', 'Original full-scene files (advanced)')}</summary>
-                  <p className="mt-1 text-[10px] text-warn">{L(`ของภาพวันที่ ${niceDate(previewItem.datetime, th)} · ไฟล์ใหญ่ หลายสิบถึงหลายร้อย MB ต่อแบนด์ ลิงก์ใช้ได้ราว 1 ชั่วโมง`, `For ${niceDate(previewItem.datetime, th)} · large files (tens to hundreds of MB per band); links last about an hour`)}</p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {(ORIGINAL_ASSETS[kind] ?? []).filter((a) => previewItem.assets[a.key]?.href).map((a) => (
-                      <Button key={a.key} onClick={() => openOriginal(previewItem, a.key)}>{a.label}</Button>
-                    ))}
-                  </div>
-                </details>
-              )}
             </div>
           </Card>
         )}
