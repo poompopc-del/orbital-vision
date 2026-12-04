@@ -296,7 +296,7 @@ export default function ImageryDownload() {
       signal,
       onProgress: (d, n) => setDl(`${tag} ${L('กำลังประกอบภาพ', 'assembling')} ${Math.round((d / n) * 100)}%`),
     });
-    if (fmt === 'tif') return { name: `${fileBase(it)}.tif`, data: encodeGeoTiff(g) };
+    if (fmt === 'tif') return { name: `${fileBase(it)}.tif`, data: encodeGeoTiff(g, { rgb: true }) };
     let c = g.canvas;
     if (fmt === 'jpg') {
       c = document.createElement('canvas');
@@ -495,8 +495,8 @@ export default function ImageryDownload() {
                   {([
                     ['jpg', 'JPG', L('ภาพสำหรับดู ใส่สไลด์/รายงาน ไฟล์เล็ก', 'Picture for slides / reports, small file')],
                     ['png', 'PNG', L('ภาพคมชัด ไม่เสียคุณภาพ', 'Lossless picture')],
-                    ['tif', L('GeoTIFF ภาพสี', 'GeoTIFF picture'), L('มีพิกัด เปิดใน QGIS / Google Earth', 'Georeferenced, opens in QGIS / Google Earth')],
-                    ['raw', L('GeoTIFF ข้อมูลดิบ', 'GeoTIFF raw bands'), L('ค่าแบนด์จริง สำหรับวิเคราะห์ต่อ', 'Real band values for analysis')],
+                    ['tif', L('GeoTIFF ภาพสี', 'GeoTIFF picture'), L('ภาพมีพิกัด เปิดได้ทั้งโปรแกรมดูรูป, QGIS, Google Earth', 'Georeferenced picture — opens in photo viewers, QGIS, Google Earth')],
+                    ['raw', L('ข้อมูลดิบ (QGIS)', 'Raw bands (QGIS)'), L('ค่าแบนด์จริงสำหรับวิเคราะห์ เปิดในโปรแกรมดูรูปจะเห็นเป็นสีดำ', 'Real band values; looks black in photo viewers')],
                   ] as [Fmt, string, string][]).map(([f, t1, t2]) => (
                     <button key={f} type="button" onClick={() => setFmt(f)} className={cx('rounded border px-2 py-1.5 text-left', fmt === f ? 'border-cyan-400 bg-cyan-400/10' : 'border-line hover:border-slate-500')}>
                       <div className="font-semibold text-white">{t1}</div>
@@ -519,6 +519,7 @@ export default function ImageryDownload() {
                 </div>
               ) : (
                 <>
+                  <Notice tone="warn">{L('ไฟล์ข้อมูลดิบเก็บค่าตัวเลขจริงของแต่ละแบนด์ ต้องเปิดใน QGIS / ArcGIS แล้วปรับการแสดงผล (Stretch) ถ้าเปิดด้วยโปรแกรมดูรูปทั่วไปจะเห็นเป็นภาพสีดำ — ถ้าต้องการภาพไว้ดู ให้เลือก JPG, PNG หรือ GeoTIFF ภาพสี', 'Raw files hold the real band numbers: open them in QGIS / ArcGIS and apply a stretch. Photo viewers show them as black — for a picture, choose JPG, PNG or GeoTIFF picture.')}</Notice>
                   <div>
                     <div className="mb-1 text-muted">{L('แบนด์ที่ต้องการ', 'Bands')}</div>
                     <div className="flex flex-wrap gap-1.5">

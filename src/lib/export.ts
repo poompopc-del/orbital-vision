@@ -136,30 +136,45 @@ function loadImg(url: string): Promise<HTMLImageElement> {
 
 // ---------------------------------------------------------------- GeoTIFF writer (RGBA, EPSG:4326)
 
-export function encodeGeoTiff(g: GeoCanvas): Blob {
+/** Georeferenced GeoTIFF (EPSG:4326). `rgb` writes 3-band RGB with black as nodata, which every photo viewer
+ *  opens (Windows Photos, Preview…); the default keeps the alpha channel for overlays used in GIS. */
+export function encodeGeoTiff(g: GeoCanvas, opts: { rgb?: boolean } = {}): Blob {
   const w = g.canvas.width, h = g.canvas.height;
-  const px = g.canvas.getContext('2d')!.getImageData(0, 0, w, h).data;
-  type E = { tag: number; type: 3 | 4 | 12; values: number[] };
-  const imgBytes = w * h * 4;
+  const rgba = g.canvas.getContext('2d')!.getImageData(0, 0, w, h).data;
+  const spp = opts.rgb ? 3 : 4;
+  let px: Uint8Array | Uint8ClampedArray = rgba;
+  if (opts.rgb) {
+    px = new Uint8Array(w * h * 3);
+    for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
+      if (rgba[i + 3] === 0) continue; // outside the area → 0,0,0 (nodata)
+      // keep real pixels off pure black so they are not read as nodata
+      px[j] = rgba[i] || 1;
+      px[j + 1] = rgba[i + 1] || 1;
+      px[j + 2] = rgba[i + 2] || 1;
+    }
+  }
+  type E = { tag: number; type: 2 | 3 | 4 | 12; values: number[] };
+  const imgBytes = w * h * spp;
   const entries: E[] = [
     { tag: 256, type: 4, values: [w] },
     { tag: 257, type: 4, values: [h] },
-    { tag: 258, type: 3, values: [8, 8, 8, 8] },
+    { tag: 258, type: 3, values: Array(spp).fill(8) },
     { tag: 259, type: 3, values: [1] },
     { tag: 262, type: 3, values: [2] },
     { tag: 273, type: 4, values: [0] }, // patched below
-    { tag: 277, type: 3, values: [4] },
+    { tag: 277, type: 3, values: [spp] },
     { tag: 278, type: 4, values: [h] },
     { tag: 279, type: 4, values: [imgBytes] },
     { tag: 284, type: 3, values: [1] },
-    { tag: 338, type: 3, values: [2] }, // unassociated alpha
-    { tag: 339, type: 3, values: [1, 1, 1, 1] },
+    ...(opts.rgb ? [] : [{ tag: 338, type: 3 as const, values: [2] }]), // unassociated alpha
+    { tag: 339, type: 3, values: Array(spp).fill(1) },
     { tag: 33550, type: 12, values: [(g.east - g.west) / w, (g.north - g.south) / h, 0] },
     { tag: 33922, type: 12, values: [0, 0, 0, g.west, g.north, 0] },
     // GeoKeys: ModelType geographic, RasterType PixelIsArea, GeographicType WGS84 (4326), angular unit degree
     { tag: 34735, type: 3, values: [1, 1, 0, 4, 1024, 0, 1, 2, 1025, 0, 1, 1, 2048, 0, 1, 4326, 2054, 0, 1, 9102] },
+    ...(opts.rgb ? [{ tag: 42113, type: 2 as const, values: [48, 0] }] : []), // GDAL_NODATA "0"
   ];
-  const size = (t: number) => (t === 3 ? 2 : t === 4 ? 4 : 8);
+  const size = (t: number) => (t === 2 ? 1 : t === 3 ? 2 : t === 4 ? 4 : 8);
   const ifdSize = 2 + entries.length * 12 + 4;
   let extra = 0;
   const extraOff = new Map<number, number>();
@@ -180,7 +195,8 @@ export function encodeGeoTiff(g: GeoCanvas): Blob {
   dv.setUint16(8, entries.length, true);
   const write = (off: number, t: number, vals: number[]) =>
     vals.forEach((v, i) => {
-      if (t === 3) dv.setUint16(off + i * 2, v, true);
+      if (t === 2) dv.setUint8(off + i, v);
+      else if (t === 3) dv.setUint16(off + i * 2, v, true);
       else if (t === 4) dv.setUint32(off + i * 4, v, true);
       else dv.setFloat64(off + i * 8, v, true);
     });
